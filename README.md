@@ -16,6 +16,6 @@ Die Adresse funktioniert, sobald GitHub Pages eingeschaltet ist (Settings → Pa
 - `manifest.webmanifest`, `icons/`: Name und Symbol
 - `fonts/`: Schrift Overpass (SIL Open Font License, siehe `fonts/OFL.txt`)
 
-Die Preise kommen live von der öffentlichen Kiwi.com-Schnittstelle `mcp.kiwi.com`. Ohne Verbindung erscheinen gespeicherte Funde vom 27.12.2026.
+Die Preise kommen live von der öffentlichen Kiwi.com-Schnittstelle `mcp.kiwi.com`. Ohne Verbindung zeigt die App keine Flüge, damit nie Preise zu falschen Daten erscheinen.
 
 Lokal starten: `python3 -m http.server` und http://localhost:8000 öffnen.
