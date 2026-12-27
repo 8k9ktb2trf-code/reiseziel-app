@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Wohin ab Berlin</title>
+<meta name="claude:search" content="Ein Entweder-oder-Spiel, das eine europäische Stadt als nächstes Reiseziel findet, mit Direktflug ab Berlin (BER). Man wählt zwischen zwei illustrierten Karten, Städte fallen von der Abflugtafel, am Ende steht ein Ziel mit den drei günstigsten Direktflügen, live über Kiwi.com. Gelb wie Flughafenschilder. Reisequiz, Städtetrip-Finder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02b,#0f3a42);--ink:light-dark(#1d1a12,#fff6d8);--card:light-dark(#fffdf4,#174c56);--red:light-dark(#c4201a,#ffd02b);--on:light-dark(#fff,#1d1a12);--line:light-dark(#1d1a1238,#fff6d844)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:20px max(16px,4vw) 48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;font-weight:600}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:900;margin:14px 0 18px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}p{margin:0 0 12px;max-width:65ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,22px)}
+.pick{border:0;padding:0;border-radius:18px;overflow:hidden;background:var(--card);text-align:left;display:flex;flex-direction:column;transition:transform .15s}
+.pick:hover{transform:translateY(-5px)}
+.pick svg{display:block;width:100%;height:clamp(190px,42vh,380px)}
+.pick span{padding:14px 18px 16px;font-weight:800;font-size:clamp(17px,2.6vw,25px);line-height:1.15}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:16px 0}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:2px solid var(--ink);background:none;font-weight:800;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.go{background:var(--red);border-color:var(--red);color:var(--on)}
+.btn:disabled{opacity:.4;cursor:default}
+#tafel{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-weight:600}
+#tafel .out{opacity:.38;text-decoration:line-through;font-weight:400}
+section{margin-top:26px}
+h1:focus{outline:0}
+@media(max-width:520px){.duel{grid-template-columns:minmax(0,1fr)}.pick svg{height:23vh;min-height:140px}.pick span{padding:10px 16px 11px}}
+.hero{border-radius:18px;overflow:hidden;background:var(--card)}
+.hero svg{display:block;width:100%;height:clamp(200px,38vh,340px)}
+.hero div{padding:18px 22px}
+label{display:grid;gap:3px;font-weight:600;font-size:15px}
+input,select{height:46px;border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+#fl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#fl li{background:var(--card);border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+#fl b{font-size:30px;font-weight:900;line-height:1}
+#fl a{grid-column:2;color:var(--red);font-weight:800;padding:8px 0}
+small{font-size:14px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><span>Berlin BER → ?</span><span id="step"></span></header>
+<div id="game"><h1 id="frage"></h1><div class="duel" id="duel"></div>
+<div class="row"><button class="btn" id="back">Zurück</button><button class="btn" id="skip">Egal, beides</button><label id="ml">Reisemonat<select id="monat"></select></label></div>
+<section><h2 id="rest"></h2><ul id="tafel"></ul></section></div>
+<div id="ziel" hidden><h1 id="stadt" tabindex="-1"></h1><div class="hero"><svg id="bild" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><p id="warum"></p><p id="direkt"></p></div></div>
+<section><h2>Die drei günstigsten Direktflüge</h2>
+<form class="row" id="form"><label>Hinflug<input type="date" id="hin" required></label><label>Nächte<select id="naechte"></select></label><label>Reisende<select id="pax"></select></label><label>Flexibel<select id="flex"><option value="0">genau</option><option value="1">± 1 Tag</option><option value="3" selected>± 3 Tage</option><option value="7">± 7 Tage</option></select></label><button class="btn go">Preise suchen</button></form>
+<p id="status" role="status"></p><ul id="fl"></ul></section>
+<div class="row"><a class="btn" id="google" target="_blank" rel="noopener">Bei Google Flüge ansehen</a><button class="btn" id="next">Nächstbeste Stadt</button><button class="btn" id="neu">Neu spielen</button></div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+// Merkmale 0–10: warm, meer, gross, nacht, natur, teuer, insider, modern, essen
+const T=['warm','meer','gross','nacht','natur','teuer','insider','modern','essen'];
+// name, IATA, Merkmale, Beschreibung
+const C=[
+['Lissabon','LIS','8 8 7 8 4 5 3 4 8','Kacheln, Hügel, gelbe Straßenbahnen und der Atlantik vor der Tür.'],
+['Porto','OPO','7 7 5 6 4 4 5 3 8','Portweinkeller am Douro und steile Gassen bis zum Fluss.'],
+['Bilbao','BIO','6 6 4 6 6 5 7 8 10','Guggenheim am Fluss und Pintxos an jeder Theke.'],
+['Sevilla','SVQ','10 0 6 8 2 4 4 2 8','Orangenbäume, Flamenco und lange Abende in Triana.'],
+['Jerez','XRY','9 5 2 5 5 3 9 1 8','Sherry-Bodegas, Pferde und die Strände von Cádiz nebenan.'],
+['Las Palmas','LPA','10 10 4 6 7 4 6 5 5','Stadtstrand Las Canteras und Frühling das ganze Jahr.'],
+['Rom','ROM','8 3 9 7 2 6 0 1 10','Antike an jeder Ecke, danach Cacio e Pepe in Trastevere.'],
+['Bologna','BLQ','6 0 4 7 3 5 6 2 10','Arkaden, Studentenleben und die beste Pasta Italiens.'],
+['Mailand','MIL','6 0 8 8 3 8 2 9 8','Design, Aperitivo an den Navigli und der Dom in Marmor.'],
+['Edinburgh','EDI','2 5 5 6 8 7 3 1 4','Burg, dunkle Gassen und ein erloschener Vulkan mitten in der Stadt.'],
+['Newcastle','NCL','2 6 4 9 5 5 9 6 4','Brücken über den Tyne, Pubs und ein legendäres Nachtleben.'],
+['London','LON','3 1 10 9 2 10 0 8 8','Museen, Märkte, Musicals: Eine Stadt, die nie ausgeht.'],
+['Dublin','DUB','3 7 6 9 5 9 2 4 4','Livemusik im Pub und die Klippen von Howth per Bahn.'],
+['Kopenhagen','CPH','3 8 6 7 3 10 2 9 10','Fahrräder, Hafenbäder und nordische Küche.'],
+['Oslo','OSL','1 8 5 5 9 10 4 10 6','Moderne Oper am Fjord, der Wald beginnt an der U-Bahn.'],
+['Tromsø','TOS','0 8 1 3 10 10 7 3 5','Polarlichter, Wale und Fjorde nördlich des Polarkreises.'],
+['Rovaniemi','RVN','0 0 1 1 10 8 6 4 3','Schnee, Huskys und Stille in Finnisch-Lappland.'],
+['Reykjavík','KEF','0 9 2 6 10 10 4 7 5','Heiße Quellen, Lavafelder und bunte Häuser.'],
+['Tallinn','TLL','2 7 4 6 4 3 6 5 6','Mittelalter hinter Stadtmauern, Start-ups davor.'],
+['Riga','RIX','2 5 5 8 4 2 6 3 6','Jugendstilfassaden, Markthallen und Ostseestrand per Zug.'],
+['Vilnius','VNO','2 0 5 6 6 2 8 3 6','Barocke Altstadt und die Künstlerrepublik Užupis.'],
+['Budapest','BUD','5 0 8 10 3 2 2 2 7','Thermalbäder am Tag, Ruinenbars in der Nacht.'],
+['Sofia','SOF','6 0 6 7 8 0 8 3 6','Goldene Kuppeln und der Berg Witoscha direkt am Stadtrand.'],
+['Sarajevo','SJJ','5 0 3 5 8 0 9 1 8','Osmanischer Basar trifft Wiener Kaffeehaus, ringsum Berge.'],
+['Pristina','PRN','6 0 3 7 4 0 10 6 6','Junge Cafékultur und die eigenwilligste Bibliothek Europas.'],
+['Larnaka','LCA','10 10 2 5 5 4 6 3 7','Palmenpromenade, Flamingos am Salzsee und Meze.'],
+['Barcelona','BCN','8 9 8 10 4 7 0 7 8','Gaudí, Strand und Tapas bis spät in die Nacht.'],
+['Valencia','VLC','9 8 6 7 4 4 4 8 9','Futuristische Architektur, Stadtstrand und echte Paella.'],
+['Madrid','MAD','8 0 9 10 2 5 1 5 9','Große Kunst im Prado und Nächte ohne Sperrstunde.'],
+['Málaga','AGP','10 9 4 7 5 4 3 4 7','Picasso, Strandbars und gegrillte Sardinen.'],
+['Palma','PMI','9 10 4 7 7 7 2 3 7','Kathedrale am Meer und die Tramuntana dahinter.'],
+['Paris','PAR','5 0 10 8 1 9 0 5 10','Boulevards, Bistros und Museen für ein ganzes Leben.'],
+['Nizza','NCE','8 10 4 5 6 9 2 3 8','Azurblaue Bucht, Altstadtmarkt und Bergdörfer.'],
+['Neapel','NAP','8 8 7 7 6 3 3 0 10','Pizza, Chaos und der Vesuv im Rücken.'],
+['Athen','ATH','9 6 8 9 3 3 1 2 8','Akropolis im Abendlicht, Dachbars und Tavernen.'],
+['Thessaloniki','SKG','8 8 5 8 4 2 7 2 9','Lange Uferpromenade und Griechenlands beste Küche.'],
+['Stockholm','ARN','2 8 7 6 7 9 2 8 6','Vierzehn Inseln, viel Design und Schären per Fähre.'],
+['Helsinki','HEL','1 8 5 5 7 8 5 9 5','Sauna am Meer und klare nordische Architektur.'],
+['Wien','VIE','5 0 8 6 3 7 1 3 8','Kaffeehäuser, Oper und Heurige am Weinberg.'],
+['Belgrad','BEG','6 0 6 10 2 1 7 4 7','Hausboot-Clubs auf der Save und Grill bis Mitternacht.']
+].map(([n,c,t,d])=>({n,c,d,t:Object.fromEntries(t.split(' ').map((v,i)=>[T[i],+v/5-1]))}));
+
+// Stand 27.12.2026, Kiwi.com, 1 Person, 2–7 Nächte: [Jan–März, Mai–Juli] mit Preis, Hin, Rück, Flughafen, Airlines
+const ALT={"LIS":[[[94,"2027-02-17T12:20","2027-02-22T05:55","LIS","Eurowings","Ryanair"],[95,"2027-02-13T11:05","2027-02-16T06:55","LIS","Eurowings","Ryanair"],[96,"2027-01-26T11:50","2027-01-30T06:05","LIS","Ryanair","Ryanair"]],[[192,"2027-05-26T06:30","2027-06-02T10:05","LIS","Eurowings","Eurowings"],[198,"2027-05-10T14:30","2027-05-12T10:05","LIS","Eurowings","Eurowings"],[198,"2027-05-10T14:30","2027-05-12T05:55","LIS","Eurowings","Ryanair"]]],
+"OPO":[[[97,"2027-02-25T13:15","2027-03-02T10:15","OPO","Ryanair","Eurowings"],[98,"2027-02-25T13:15","2027-02-27T18:30","OPO","Ryanair","Eurowings"],[111,"2027-01-10T21:10","2027-01-17T16:30","OPO","Ryanair","Ryanair"]],[[158,"2027-06-05T05:20","2027-06-12T08:20","OPO","Eurowings","Eurowings"],[163,"2027-05-29T05:20","2027-06-03T11:15","OPO","Eurowings","Eurowings"],[163,"2027-06-23T07:05","2027-06-30T10:05","OPO","Eurowings","Eurowings"]]],
+"BIO":[[[135,"2027-01-29T06:50","2027-02-01T16:15","BIO","Eurowings","Eurowings"],[137,"2027-02-19T06:50","2027-02-22T16:30","BIO","Eurowings","Eurowings"],[137,"2027-02-05T06:50","2027-02-08T16:15","BIO","Eurowings","Eurowings"]],[[203,"2027-05-09T17:10","2027-05-16T20:30","BIO","Eurowings","Eurowings"],[207,"2027-05-10T17:05","2027-05-16T20:30","BIO","Eurowings","Eurowings"],[214,"2027-06-04T07:10","2027-06-06T20:30","BIO","Eurowings","Eurowings"]]],
+"SVQ":[[[162,"2027-02-22T07:00","2027-03-01T11:20","SVQ","easyJet","easyJet"],[163,"2027-01-25T07:00","2027-01-29T11:40","SVQ","easyJet","easyJet"],[174,"2027-02-26T07:15","2027-03-05T11:40","SVQ","easyJet","easyJet"]],[[179,"2027-06-04T06:00","2027-06-11T10:20","SVQ","easyJet","easyJet"],[183,"2027-05-10T15:05","2027-05-14T10:20","SVQ","easyJet","easyJet"],[187,"2027-06-14T15:05","2027-06-18T10:20","SVQ","easyJet","easyJet"]]],
+"XRY":[[[178,"2027-02-27T13:40","2027-03-06T17:55","XRY","Eurowings","Eurowings"],[179,"2027-02-06T13:40","2027-02-13T17:55","XRY","Eurowings","Eurowings"],[190,"2027-02-20T13:40","2027-02-27T17:55","XRY","Eurowings","Eurowings"]],[[99,"2027-06-26T14:10","2027-07-03T18:25","XRY","Eurowings","Eurowings"],[134,"2027-06-29T06:05","2027-07-03T18:25","XRY","Eurowings","Eurowings"],[180,"2027-05-29T14:10","2027-06-05T18:25","XRY","Eurowings","Eurowings"]]],
+"LPA":[[[213,"2027-03-17T11:20","2027-03-23T16:30","LPA","Eurowings","easyJet"],[219,"2027-03-16T11:25","2027-03-23T16:30","LPA","easyJet","easyJet"],[226,"2027-03-15T11:20","2027-03-22T12:30","LPA","Eurowings","easyJet"]],[[252,"2027-05-02T07:10","2027-05-05T15:35","LPA","Eurowings","easyJet"],[285,"2027-06-23T10:30","2027-06-28T16:50","LPA","easyJet","easyJet"],[297,"2027-06-09T10:30","2027-06-16T15:35","LPA","easyJet","easyJet"]]],
+"ROM":[[[65,"2027-02-27T22:20","2027-03-05T17:55","FCO","Ryanair","Ryanair"],[68,"2027-01-11T08:50","2027-01-18T06:15","FCO","Ryanair","Ryanair"],[68,"2027-02-27T22:20","2027-03-06T19:45","FCO","Ryanair","Ryanair"]],[[110,"2027-05-10T17:55","2027-05-12T06:10","FCO","easyJet","Ryanair"],[115,"2027-05-26T17:40","2027-05-28T20:35","FCO","Ryanair","easyJet"],[120,"2027-05-26T17:40","2027-05-31T09:25","FCO","Ryanair","Ryanair"]]],
+"BLQ":[[[144,"2027-02-03T06:30","2027-02-08T09:25","BLQ","Eurowings","Eurowings"],[151,"2027-02-28T14:45","2027-03-03T16:15","BLQ","Eurowings","Eurowings"],[158,"2027-02-22T07:00","2027-03-01T09:25","BLQ","Eurowings","Eurowings"]],[[117,"2027-05-03T07:00","2027-05-05T05:50","BLQ","Eurowings","Ryanair"],[125,"2027-05-31T07:00","2027-06-06T07:00","BLQ","Eurowings","Ryanair"],[128,"2027-05-16T09:10","2027-05-23T07:00","BLQ","Ryanair","Ryanair"]]],
+"MIL":[[[42,"2027-02-28T08:15","2027-03-07T05:45","MXP","Ryanair","Ryanair"],[43,"2027-02-28T08:15","2027-03-07T16:35","MXP","Ryanair","Wizz Air Malta"],[43,"2027-02-28T08:15","2027-03-06T16:35","MXP","Ryanair","Wizz Air Malta"]],[[63,"2027-05-07T18:55","2027-05-13T06:00","MXP","Wizz Air Malta","Ryanair"],[66,"2027-05-06T21:50","2027-05-13T06:00","BGY","Ryanair","Ryanair"],[66,"2027-06-03T18:55","2027-06-10T16:35","MXP","Wizz Air Malta","Wizz Air Malta"]]],
+"EDI":[[[65,"2027-02-17T06:55","2027-02-22T07:00","EDI","easyJet","Ryanair"],[82,"2027-03-10T06:55","2027-03-15T07:00","EDI","easyJet","Ryanair"],[84,"2027-03-17T06:55","2027-03-22T07:00","EDI","easyJet","Ryanair"]],[[137,"2027-06-06T21:45","2027-06-13T05:45","EDI","easyJet","Ryanair"],[144,"2027-06-08T13:55","2027-06-13T05:45","EDI","easyJet","Ryanair"],[145,"2027-06-17T17:55","2027-06-23T07:25","EDI","easyJet","easyJet"]]],
+"NCL":[[],[[180,"2027-05-07T14:40","2027-05-10T12:50","NCL","Eurowings","Eurowings"],[187,"2027-06-11T14:40","2027-06-14T12:50","NCL","Eurowings","Eurowings"],[193,"2027-06-11T14:40","2027-06-18T16:30","NCL","Eurowings","Eurowings"]]],
+"LON":[[[59,"2027-02-23T20:10","2027-02-25T06:55","STN","Ryanair","Ryanair"],[60,"2027-03-16T20:10","2027-03-22T10:05","STN","Ryanair","Ryanair"],[61,"2027-03-17T20:55","2027-03-22T10:05","STN","Ryanair","Ryanair"]],[[84,"2027-05-08T20:35","2027-05-12T06:20","STN","Ryanair","Ryanair"],[84,"2027-05-06T21:20","2027-05-12T06:20","SEN","easyJet","Ryanair"],[87,"2027-05-07T21:45","2027-05-12T06:20","STN","Ryanair","Ryanair"]]],
+"DUB":[[[67,"2027-01-23T22:15","2027-01-30T18:35","DUB","Ryanair","Ryanair"],[69,"2027-01-23T22:15","2027-01-25T07:10","DUB","Ryanair","Ryanair"],[69,"2027-01-25T10:50","2027-01-31T06:20","DUB","Ryanair","Ryanair"]],[[98,"2027-05-19T10:10","2027-05-26T06:30","DUB","Ryanair","Ryanair"],[99,"2027-05-23T22:20","2027-05-26T06:30","DUB","Ryanair","Ryanair"],[101,"2027-06-02T21:50","2027-06-09T06:45","DUB","Ryanair","Aer Lingus"]]],
+"CPH":[[[57,"2027-03-10T12:20","2027-03-14T10:55","CPH","Norwegian Air Sweden","Norwegian Air Sweden"],[57,"2027-03-09T12:40","2027-03-14T10:55","CPH","Norwegian Air Sweden","Norwegian Air Sweden"],[57,"2027-03-10T12:20","2027-03-16T11:00","CPH","Norwegian Air Sweden","Norwegian Air Sweden"]],[[57,"2027-05-01T14:00","2027-05-07T07:50","CPH","Norwegian Air Sweden","Norwegian Air Sweden"],[57,"2027-05-01T14:00","2027-05-07T20:15","CPH","Norwegian Air Sweden","Norwegian Air Sweden"],[57,"2027-05-01T14:00","2027-05-07T15:45","CPH","Norwegian Air Sweden","Norwegian Air Sweden"]]],
+"OSL":[[[93,"2027-03-12T20:15","2027-03-15T07:30","OSL","Norwegian Air Shuttle","Norwegian Air Shuttle"],[93,"2027-03-12T20:15","2027-03-14T07:30","OSL","Norwegian Air Shuttle","Norwegian Air Shuttle"],[93,"2027-03-12T20:15","2027-03-16T11:40","OSL","Norwegian Air Shuttle","Norwegian Air Shuttle"]],[[76,"2027-05-18T21:30","2027-05-25T07:30","OSL","Norwegian Air Shuttle","Norwegian Air Shuttle"],[76,"2027-05-18T21:30","2027-05-24T07:30","OSL","Norwegian Air Shuttle","Norwegian Air Shuttle"],[77,"2027-05-18T21:30","2027-05-20T07:30","OSL","Norwegian Air Shuttle","Norwegian Air Shuttle"]]],
+"TOS":[[[133,"2027-03-08T15:20","2027-03-11T16:55","TOS","easyJet","Norwegian Air Shuttle"],[143,"2027-02-18T20:40","2027-02-22T19:35","TOS","Norwegian Air Shuttle","easyJet"],[145,"2027-02-21T20:05","2027-02-26T19:20","TOS","Norwegian Air Shuttle","easyJet"]],[]],
+"RVN":[[[186,"2027-01-27T08:00","2027-02-02T12:00","RVN","Eurowings","easyJet"],[188,"2027-01-27T08:00","2027-02-03T12:25","RVN","Eurowings","Eurowings"],[198,"2027-01-16T06:50","2027-01-23T19:55","RVN","Eurowings","Eurowings"]],[]],
+"KEF":[[[362,"2027-01-22T12:55","2027-01-29T07:25","KEF","Icelandair","Icelandair"],[362,"2027-01-21T12:55","2027-01-28T07:25","KEF","Icelandair","Icelandair"],[365,"2027-01-22T12:55","2027-01-28T07:25","KEF","Icelandair","Icelandair"]],[[366,"2027-06-09T07:30","2027-06-14T07:35","KEF","Icelandair","Icelandair"],[367,"2027-06-09T07:30","2027-06-16T00:55","KEF","Icelandair","Icelandair"],[367,"2027-05-19T14:05","2027-05-25T07:35","KEF","Icelandair","Icelandair"]]],
+"TLL":[[],[[176,"2027-05-24T15:40","2027-05-31T14:10","TLL","airBaltic","airBaltic"],[176,"2027-05-21T14:45","2027-05-28T13:15","TLL","airBaltic","airBaltic"],[177,"2027-05-24T15:40","2027-05-26T14:10","TLL","airBaltic","airBaltic"]]],
+"RIX":[[[198,"2027-03-16T08:45","2027-03-21T07:15","RIX","airBaltic","airBaltic"],[199,"2027-03-01T08:45","2027-03-04T07:15","RIX","airBaltic","airBaltic"],[199,"2027-02-11T19:30","2027-02-16T07:15","RIX","airBaltic","airBaltic"]],[[194,"2027-05-24T08:20","2027-05-31T18:20","RIX","airBaltic","airBaltic"],[194,"2027-05-24T08:20","2027-05-31T07:00","RIX","airBaltic","airBaltic"],[195,"2027-05-01T08:20","2027-05-08T07:00","RIX","airBaltic","airBaltic"]]],
+"VNO":[[[64,"2027-03-15T17:55","2027-03-22T16:40","VNO","Wizz Air","Wizz Air"],[64,"2027-01-25T17:55","2027-01-31T14:00","VNO","Wizz Air","Wizz Air"],[64,"2027-01-11T17:55","2027-01-17T14:00","VNO","Wizz Air","Wizz Air"]],[[74,"2027-06-07T17:55","2027-06-11T16:40","VNO","Wizz Air","Wizz Air"],[78,"2027-06-02T17:55","2027-06-06T14:20","VNO","Wizz Air","Wizz Air"],[79,"2027-06-09T17:55","2027-06-11T16:40","VNO","Wizz Air","Wizz Air"]]],
+"BUD":[[[42,"2027-01-09T22:00","2027-01-16T19:50","BUD","Ryanair","Wizz Air"],[42,"2027-01-09T22:00","2027-01-15T07:00","BUD","Ryanair","Wizz Air"],[43,"2027-02-13T22:00","2027-02-15T07:00","BUD","Ryanair","Wizz Air"]],[[69,"2027-05-29T22:15","2027-06-01T05:45","BUD","Ryanair","Ryanair"],[72,"2027-06-01T17:10","2027-06-03T10:05","BUD","Wizz Air","Wizz Air"],[72,"2027-05-29T22:15","2027-06-03T10:05","BUD","Ryanair","Wizz Air"]]],
+"SOF":[[[40,"2027-01-10T21:15","2027-01-18T19:00","SOF","Ryanair","Ryanair"],[40,"2027-01-11T20:40","2027-01-18T19:00","SOF","Ryanair","Ryanair"],[43,"2027-01-25T20:40","2027-01-31T19:35","SOF","Ryanair","Ryanair"]],[[84,"2027-05-03T07:55","2027-05-10T06:00","SOF","Wizz Air","Wizz Air"],[90,"2027-06-11T07:55","2027-06-16T06:00","SOF","Wizz Air","Wizz Air"],[90,"2027-06-18T07:55","2027-06-23T06:00","SOF","Wizz Air","Wizz Air"]]],
+"SJJ":[[[66,"2027-03-11T10:45","2027-03-18T08:15","SJJ","Wizz Air","Wizz Air"],[66,"2027-02-25T10:45","2027-03-04T08:15","SJJ","Wizz Air","Wizz Air"],[67,"2027-03-14T10:05","2027-03-18T08:15","SJJ","Wizz Air","Wizz Air"]],[[91,"2027-05-11T20:05","2027-05-15T17:35","SJJ","Wizz Air","Wizz Air"],[103,"2027-05-11T20:05","2027-05-13T17:05","SJJ","Wizz Air","Wizz Air"],[111,"2027-05-08T20:05","2027-05-15T17:35","SJJ","Wizz Air","Wizz Air"]]],
+"PRN":[[[89,"2027-02-12T06:15","2027-02-19T06:05","PRN","easyJet","Wizz Air"],[89,"2027-01-15T06:15","2027-01-22T06:05","PRN","easyJet","Wizz Air"],[89,"2027-03-12T06:15","2027-03-19T06:05","PRN","easyJet","Wizz Air"]],[[92,"2027-06-21T09:00","2027-06-28T06:05","PRN","Wizz Air","Wizz Air"],[92,"2027-06-11T09:00","2027-06-18T06:05","PRN","Wizz Air","Wizz Air"],[92,"2027-05-31T09:00","2027-06-07T06:05","PRN","Wizz Air","Wizz Air"]]],
+"LCA":[[[127,"2027-03-11T07:15","2027-03-18T12:40","LCA","easyJet","easyJet"],[130,"2027-03-02T07:45","2027-03-04T12:40","LCA","easyJet","easyJet"],[136,"2027-03-13T06:10","2027-03-18T12:40","LCA","easyJet","easyJet"]],[[164,"2027-05-25T14:30","2027-06-01T19:55","LCA","easyJet","easyJet"],[174,"2027-05-27T13:15","2027-06-01T19:55","LCA","easyJet","easyJet"],[180,"2027-06-13T07:20","2027-06-17T19:00","LCA","easyJet","easyJet"]]],
+"BCN":[[[61,"2027-02-27T21:55","2027-03-06T18:50","BCN","Ryanair","Ryanair"],[62,"2027-02-27T21:55","2027-03-05T14:50","BCN","Ryanair","Vueling"],[62,"2027-02-23T20:40","2027-03-01T07:00","BCN","Vueling","Vueling"]],[[67,"2027-05-08T20:55","2027-05-11T10:10","BCN","Vueling","Vueling"],[80,"2027-05-08T20:55","2027-05-12T06:20","BCN","Vueling","Ryanair"],[84,"2027-05-08T16:30","2027-05-11T10:10","BCN","Vueling","Vueling"]]],
+"VLC":[[[81,"2027-01-21T09:35","2027-01-28T06:15","VLC","Ryanair","Ryanair"],[86,"2027-01-24T10:15","2027-01-28T06:15","VLC","Ryanair","Ryanair"],[90,"2027-01-24T10:15","2027-01-31T06:55","VLC","Ryanair","Ryanair"]],[[137,"2027-06-04T22:20","2027-06-12T10:35","VLC","Ryanair","easyJet"],[150,"2027-06-04T22:20","2027-06-07T14:20","VLC","Ryanair","Ryanair"],[152,"2027-05-29T07:00","2027-06-03T11:20","VLC","easyJet","easyJet"]]],
+"MAD":[[[69,"2027-01-12T20:00","2027-01-14T06:15","MAD","Ryanair","Ryanair"],[75,"2027-01-12T20:00","2027-01-16T05:50","MAD","Ryanair","Ryanair"],[75,"2027-01-12T20:00","2027-01-19T16:30","MAD","Ryanair","Ryanair"]],[[137,"2027-06-15T09:30","2027-06-22T05:55","MAD","Ryanair","Ryanair"],[138,"2027-06-15T09:30","2027-06-19T17:45","MAD","Ryanair","Ryanair"],[145,"2027-06-17T11:50","2027-06-24T08:15","MAD","Ryanair","Ryanair"]]],
+"AGP":[[[86,"2027-03-06T20:20","2027-03-11T06:30","AGP","Ryanair","Ryanair"],[101,"2027-03-06T20:20","2027-03-08T06:10","AGP","Ryanair","Ryanair"],[108,"2027-03-06T20:20","2027-03-10T12:45","AGP","Ryanair","Ryanair"]],[[126,"2027-06-11T15:05","2027-06-16T10:05","AGP","Eurowings","Eurowings"],[126,"2027-06-06T14:55","2027-06-10T19:25","AGP","Eurowings","Eurowings"],[135,"2027-05-11T14:50","2027-05-14T19:25","AGP","easyJet","Eurowings"]]],
+"PMI":[[[64,"2027-01-08T09:05","2027-01-15T05:55","PMI","Ryanair","Ryanair"],[76,"2027-01-17T06:00","2027-01-22T05:55","PMI","easyJet","Ryanair"],[77,"2027-01-11T14:20","2027-01-15T05:55","PMI","Ryanair","Ryanair"]],[[90,"2027-05-10T22:10","2027-05-13T06:40","PMI","Ryanair","Ryanair"],[93,"2027-05-31T19:45","2027-06-02T07:05","PMI","Ryanair","easyJet"],[94,"2027-06-24T22:05","2027-07-01T06:40","PMI","Ryanair","Ryanair"]]],
+"PAR":[[[91,"2027-02-20T11:05","2027-02-27T06:00","ORY","Transavia France","Transavia France"],[92,"2027-02-07T08:35","2027-02-09T18:20","ORY","Transavia France","Transavia France"],[92,"2027-02-06T08:35","2027-02-08T06:00","ORY","Transavia France","Transavia France"]],[[89,"2027-05-04T07:00","2027-05-11T07:00","ORY","Transavia France","Transavia France"],[92,"2027-05-11T07:00","2027-05-13T07:00","ORY","Transavia France","Transavia France"],[94,"2027-05-04T07:00","2027-05-11T13:30","ORY","Transavia France","Transavia France"]]],
+"NCE":[[[105,"2027-01-25T12:45","2027-02-01T13:30","NCE","Eurowings","Eurowings"],[105,"2027-01-25T12:45","2027-01-29T09:55","NCE","Eurowings","Eurowings"],[105,"2027-02-24T13:15","2027-03-03T15:55","NCE","easyJet","easyJet"]],[[121,"2027-06-15T14:00","2027-06-22T15:15","NCE","easyJet","Eurowings"],[126,"2027-05-01T17:00","2027-05-07T15:15","NCE","Eurowings","easyJet"],[128,"2027-05-11T14:00","2027-05-14T20:55","NCE","easyJet","easyJet"]]],
+"NAP":[[[92,"2027-02-03T19:45","2027-02-10T16:45","NAP","easyJet","easyJet"],[93,"2027-02-26T19:40","2027-03-02T17:15","NAP","easyJet","easyJet"],[93,"2027-03-09T20:25","2027-03-16T17:15","NAP","easyJet","easyJet"]],[[101,"2027-05-18T19:55","2027-05-25T07:20","NAP","easyJet","easyJet"],[102,"2027-05-20T17:20","2027-05-26T09:25","NAP","easyJet","easyJet"],[103,"2027-05-20T17:20","2027-05-25T07:20","NAP","easyJet","easyJet"]]],
+"ATH":[[[158,"2027-02-27T14:55","2027-03-06T12:00","ATH","SKY express","SKY express"],[159,"2027-01-23T14:55","2027-01-30T12:00","ATH","SKY express","SKY express"],[163,"2027-01-16T14:55","2027-01-23T12:00","ATH","SKY express","SKY express"]],[[148,"2027-06-08T11:45","2027-06-15T09:25","ATH","Ryanair","Ryanair"],[152,"2027-06-08T20:40","2027-06-15T09:25","ATH","Aegean","Ryanair"],[153,"2027-06-15T20:40","2027-06-22T12:00","ATH","Aegean","SKY express"]]],
+"SKG":[[[139,"2027-03-13T07:45","2027-03-16T19:15","SKG","easyJet","easyJet"],[159,"2027-03-09T15:05","2027-03-16T19:15","SKG","easyJet","easyJet"],[162,"2027-02-27T07:45","2027-03-06T11:50","SKG","easyJet","easyJet"]],[[108,"2027-05-25T19:55","2027-06-01T18:00","SKG","Ryanair","Ryanair"],[121,"2027-06-22T19:55","2027-06-28T10:25","SKG","Ryanair","easyJet"],[122,"2027-06-01T19:55","2027-06-08T18:00","SKG","Ryanair","Ryanair"]]],
+"ARN":[[[73,"2027-02-11T11:15","2027-02-15T10:00","ARN","Norwegian Air Sweden","Norwegian Air Sweden"],[73,"2027-02-11T11:15","2027-02-16T10:40","ARN","Norwegian Air Sweden","Norwegian Air Sweden"],[83,"2027-02-12T12:15","2027-02-16T10:40","ARN","Norwegian Air Sweden","Norwegian Air Sweden"]],[[92,"2027-05-01T10:50","2027-05-04T10:00","ARN","Norwegian Air Sweden","Norwegian Air Sweden"],[95,"2027-05-19T12:15","2027-05-26T10:00","ARN","Norwegian Air Sweden","Norwegian Air Sweden"],[95,"2027-05-26T12:15","2027-06-02T10:00","ARN","Norwegian Air Sweden","Norwegian Air Sweden"]]],
+"HEL":[[[146,"2027-02-19T12:30","2027-02-26T16:10","HEL","Eurowings","Eurowings"],[147,"2027-02-19T12:30","2027-02-26T17:45","HEL","Eurowings","Finnair"],[148,"2027-02-19T12:30","2027-02-25T11:40","HEL","Eurowings","Finnair"]],[[149,"2027-05-21T18:10","2027-05-27T07:10","HEL","Eurowings","Finnair"],[149,"2027-06-04T16:00","2027-06-08T18:20","HEL","Eurowings","Finnair"],[150,"2027-05-21T18:10","2027-05-26T07:10","HEL","Eurowings","Finnair"]]],
+"VIE":[[[155,"2027-02-20T10:50","2027-02-23T09:20","VIE","Austrian Airlines","Austrian Airlines"],[155,"2027-02-14T13:15","2027-02-20T08:25","VIE","Austrian Airlines","Austrian Airlines"],[155,"2027-02-20T10:50","2027-02-23T21:00","VIE","Austrian Airlines","Austrian Airlines"]],[[153,"2027-05-01T07:00","2027-05-08T17:45","VIE","Austrian Airlines","Austrian Airlines"],[153,"2027-05-01T07:00","2027-05-07T09:05","VIE","Austrian Airlines","Austrian Airlines"],[153,"2027-05-01T07:00","2027-05-07T11:30","VIE","Austrian Airlines","Austrian Airlines"]]],
+"BEG":[[[83,"2027-03-01T09:30","2027-03-08T07:00","BEG","Wizz Air","Wizz Air"],[83,"2027-01-15T14:40","2027-01-21T12:05","BEG","Wizz Air","Wizz Air"],[83,"2027-03-18T14:35","2027-03-24T07:00","BEG","Wizz Air","Wizz Air"]],[[94,"2027-05-29T09:15","2027-06-04T15:55","BEG","Air Serbia","Wizz Air"],[95,"2027-06-09T18:20","2027-06-16T15:55","BEG","Wizz Air","Wizz Air"],[95,"2027-05-07T20:15","2027-05-12T15:55","BEG","Air Serbia","Wizz Air"]]]};
+// kleine Szenen aus wenigen Formen
+const sky=(a,b,id)=>`<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#${id})"/>`;
+const r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,o=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,l=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const wins=(x,y,c,n,f,dx=20,dy=26)=>Array.from({length:c*n},(_,i)=>r(x+i%c*dx,y+(i/c|0)*dy,9,13,f)).join('');
+const S={
+sonne:()=>sky('#ff9a4d','#ffe19a','s1')+o(280,110,48,'#fff3c4')+p('M0 200Q200 180 400 200V300H0Z','#1f8fa6')+p('M0 250Q160 215 400 270V300H0Z','#f5cf8a')+l('M95 270Q100 190 120 130','#7a4a2a',11)+['M120 130Q60 100 35 140','M120 130Q70 70 45 85','M120 130Q130 65 170 65','M120 130Q180 95 205 140','M120 130Q150 140 160 185'].map(d=>l(d,'#1d6b4a',13)).join(''),
+schnee:()=>sky('#143a63','#6fa7c7','s2')+l('M20 70Q120 10 210 70T400 40','#7df0c0',20)+l('M60 110Q160 50 250 105T400 85','#b7f5dc',8)+p('M0 220L90 120L170 200L260 105L400 230V300H0Z','#dcebf2')+p('M260 105L300 190L400 230Z','#a9c6d6')+p('M0 245Q200 215 400 250V300H0Z','#fff')+r(150,205,80,50,'#b03a2a')+p('M138 210L190 168L242 210Z','#fff')+r(180,222,20,33,'#ffd76b'),
+meer:()=>sky('#8fdcec','#e6f8f4','m1')+r(0,140,400,160,'#1a87a3')+[170,205,240,275].map(y=>l(`M0 ${y}q25-14 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0`,'#6cc7d6',5)).join('')+p('M195 45V190H95Z','#fff')+p('M207 65V190H285Z','#f2583e')+p('M85 200H305L275 238H115Z','#23323b'),
+stadt:()=>sky('#f7b28a','#fde7c3','c1')+r(20,120,80,180,'#9c4a3c')+r(105,70,75,230,'#d9764a')+r(185,140,90,160,'#7a3444')+r(280,95,95,205,'#e79a55')+p('M185 140L230 95L275 140Z','#53222f')+wins(33,138,3,5,'#ffe3a1')+wins(117,90,3,7,'#7e3325')+wins(200,160,4,4,'#ffd06b')+wins(293,115,4,6,'#8a4426')+r(0,280,400,20,'#3a2a30'),
+gross:()=>sky('#2b3d78','#e98c7a','g1')+r(0,150,60,150,'#28305c')+r(65,90,60,210,'#3a4580')+r(130,40,55,260,'#1f2750')+r(190,110,70,190,'#46528f')+r(265,65,50,235,'#2b3568')+r(320,130,80,170,'#39437c')+r(154,15,7,30,'#1f2750')+wins(140,60,2,9,'#ffd76b')+wins(76,110,2,7,'#ffc58a')+wins(203,130,3,6,'#ffd76b')+wins(274,85,2,8,'#ffc58a'),
+klein:()=>sky('#bfe6ef','#fff3d1','k1')+p('M0 190Q130 110 400 180V300H0Z','#8fb56a')+[[50,'#f2c14e'],[125,'#e2694a'],[200,'#fff1d6'],[275,'#79a9b8']].map(([x,f])=>r(x,170,70,95,f)+p(`M${x-6} 172L${x+35} 132L${x+76} 172Z`,'#a63d2b')+wins(x+14,188,2,1,'#4a3a35',30)+r(x+27,228,17,37,'#4a3a35')).join('')+r(0,262,400,38,'#d9c39a'),
+nacht:()=>sky('#3a1450','#c22f6b','n1')+o(200,85,46,'#e9e4f5')+[60,85,110].map(y=>l(`M158 ${y}Q200 ${y+12} 242 ${y}`,'#8f7fb5',3)).join('')+l('M200 0V40','#fff',3)+p('M200 130L40 300H130Z','#ff8fb055')+p('M200 130L270 300H370Z','#7fe0ff55')+[70,135,205,270,335].map((x,i)=>o(x,232-i%2*16,19,'#210a33')+r(x-22,250-i%2*16,44,60,'#210a33',14)+l(`M${x+14} 262L${x+30} ${190-i%2*14}`,'#210a33',11)).join(''),
+morgen:()=>sky('#ffdca3','#fff6df','o1')+o(310,80,40,'#ffb648')+r(0,220,400,80,'#b5673c')+p('M120 140H250V190Q250 230 210 230H160Q120 230 120 190Z','#fff')+l('M252 158Q290 158 282 186Q275 205 248 200','#fff',12)+`<ellipse cx="185" cy="142" rx="65" ry="12" fill="#5a2f1c"/>`+[160,200].map(x=>l(`M${x} 118q-14-18 0-34t0-34`,'#d9a066',6)).join('')+l('M300 235Q335 195 370 235','#d98a35',24),
+natur:()=>sky('#a8dce8','#eef7dc','a1')+p('M0 210L110 70L210 200L290 100L400 220V300H0Z','#5d86a0')+p('M110 70L78 111L104 104L118 118L142 111Z','#fff')+p('M290 100L265 132L291 126L318 131Z','#fff')+p('M0 230Q200 180 400 235V300H0Z','#3d7d55')+[40,85,320,365].map(x=>p(`M${x} 160L${x+28} 250H${x-28}Z`,'#1f5540')).join(''),
+museum:()=>sky('#e9c9a2','#fff0d5','u1')+p('M60 120L200 45L340 120Z','#f8f1e2')+p('M100 113L200 62L300 113Z','#d6b98d')+r(60,120,280,18,'#d9c9ab')+[75,130,185,240,295].map(x=>r(x,138,30,115,'#fffaf0')+r(x+20,138,10,115,'#d9c9ab')).join('')+r(45,253,310,16,'#eee0c4')+r(25,269,350,31,'#d0b98f'),
+spar:()=>sky('#9fd8c0','#e9f7dd','p1')+r(70,160,260,16,'#8a5632')+r(90,176,16,124,'#6d4024')+r(294,176,16,124,'#6d4024')+p('M50 100Q200 20 350 100Z','#f2583e')+p('M140 63Q200 20 260 63L245 100H155Z','#fff')+r(196,95,8,65,'#8a5632')+o(135,143,17,'#f2a33a')+o(168,143,17,'#e2492f')+r(232,118,30,42,'#ffe08a',4)+r(232,112,30,12,'#fff',6),
+luxus:()=>sky('#123f4a','#e8a96a','x1')+r(0,215,400,85,'#1a7a8c')+l('M20 250h90M160 275h120M290 240h80','#6fcbd3',5)+r(0,195,400,22,'#f3e4c8')+p('M150 80H250Q245 150 200 152Q155 150 150 80Z','#fff6e066')+p('M155 105H245Q238 146 200 148Q162 146 155 105Z','#f6c945')+r(196,150,8,38,'#fff6e0')+r(168,186,64,9,'#fff6e0',4)+o(252,82,17,'#e2694a'),
+bekannt:()=>sky('#f6a5a0','#ffe9cf','b1')+p('M185 40H215L228 130L262 270H228Q200 200 172 270H138L172 130Z','#5c4a5e')+r(160,130,80,10,'#3e3142')+r(148,190,104,11,'#3e3142')+r(197,12,6,30,'#5c4a5e')+r(0,268,400,32,'#7fa56a')+[60,95,320].map(x=>o(x,238,11,'#33272f')+r(x-12,250,24,40,'#c4201a',8)).join(''),
+geheim:()=>sky('#4b6a5c','#cfd9a3','h1')+p('M0 0H140V300H0Z','#c98a5a')+p('M260 0H400V300H260Z','#a8653f')+p('M140 300L180 160H220L260 300Z','#e5cf9f')+p('M165 160Q200 105 235 160V215H165Z','#fff1c4')+wins(30,60,2,3,'#5f3423',50,65)+wins(300,50,2,3,'#4b2718',50,65)+l('M140 60Q200 100 260 55','#fff',3)+r(165,78,20,26,'#f2583e')+r(200,80,22,24,'#fff')+o(130,280,24,'#2f6b4a')+o(272,285,26,'#2f6b4a'),
+alt:()=>sky('#f3b562','#fff0c9','l1')+[40,280].map(x=>r(x,90,80,210,'#b0744a')+[0,32,64].map(d=>r(x+d,72,17,20,'#b0744a')).join('')+r(x+32,140,16,40,'#4c2c1d',8)).join('')+r(120,160,160,140,'#cb8d5e')+[125,165,205,245].map(x=>r(x,144,22,18,'#cb8d5e')).join('')+p('M160 300V235Q200 180 240 235V300Z','#4c2c1d'),
+neu:()=>sky('#7fc6e6','#f0fbff','w1')+p('M30 260Q120 40 230 120T380 80L350 260Z','#f7fbfd')+p('M230 120Q300 170 380 80L350 260H240Z','#b9d3df')+[80,120,160,200].map((x,i)=>l(`M${x} 255Q${x+20} 190 ${x+50} ${150-i*6}`,'#8fb4c6',4)).join('')+r(0,258,400,42,'#3b9bb5')+l('M40 280h100M220 285h120','#bfe9f2',4),
+essen:()=>sky('#c4402c','#e9774a','e1')+`<ellipse cx="200" cy="185" rx="150" ry="82" fill="#fff"/><ellipse cx="200" cy="180" rx="108" ry="56" fill="#f1e3cc"/>`+[0,1,2,3,4].map(i=>l(`M${130+i*8} ${170+i*7}Q200 ${110+i*18} ${272-i*8} ${172+i*7}`,'#f3bd45',9)).join('')+o(185,160,16,'#b0291c')+o(218,172,14,'#b0291c')+l('M196 140q16-20 30-6','#2f7d4c',9),
+aktiv:()=>sky('#8ed0ea','#eaf8ee','v1')+p('M0 235Q200 200 400 240V300H0Z','#5c9a68')+[115,280].map(x=>`<circle cx="${x}" cy="215" r="48" fill="none" stroke="#23323b" stroke-width="8"/>`).join('')+l('M115 215L165 135H250L280 215M165 135L200 215H115M200 215L250 135L243 108H272M165 135L158 115M143 113H176','#e2492f',9)
+};
+// Merkmalsgewicht: links +, rechts −
+const Q=[
+['Welches Licht brauchst du?','sonne','Sonne auf der Haut','schnee','Klare, kalte Luft',{warm:1.4}],
+['Wo wachst du auf?','meer','Mit Blick aufs Wasser','stadt','Mitten in der Altstadt',{meer:1.3}],
+['Wie viel Stadt darf es sein?','gross','Metropole, die nie schläft','klein','Klein genug zum Schlendern',{gross:1.2}],
+['Wann bist du am liebsten unterwegs?','nacht','Tanzen bis vier Uhr','morgen','Frühstück um acht',{nacht:1.1}],
+['Was bleibt vom Tag hängen?','natur','Der Weg auf den Berg','museum','Das Bild im Museum',{natur:1.2}],
+['Wofür gibst du Geld aus?','luxus','Einmal richtig gönnen','spar','Viel erleben für wenig',{teuer:1.1}],
+['Was erzählst du zu Hause?','geheim','„Da war noch keiner von euch“','bekannt','„Einmal muss man das sehen“',{insider:1.1}],
+['Vor welcher Kulisse?','neu','Glas und kühne Bögen','alt','Mauern mit Geschichte',{modern:1}],
+['Der perfekte Nachmittag?','essen','Drei Stunden am Esstisch','aktiv','Drei Stunden im Sattel',{essen:.8,natur:-.6}]
+];
+const N=7;let st={a:[],duo:null,win:null,off:0};
+// Nur in einer Jahreshälfte direkt ab BER
+const NUR={NCL:'S',TLL:'S',TOS:'W',RVN:'W'},saison=()=>{const m=+$('hin').value.slice(5,7);return m>=4&&m<=10?'S':'W'},offen=c=>!NUR[c.c]||NUR[c.c]===saison();
+const score=a=>{const s=C.map((c,i)=>({i,s:0})).filter(x=>offen(C[x.i]));for(const[q,v]of a)for(const k in Q[q][5])s.forEach(x=>x.s+=v*Q[q][5][k]*C[x.i].t[k]);return s.sort((x,y)=>y.s-x.s||x.i-y.i)};
+const alive=a=>score(a).slice(0,Math.max(2,Math.round(C.filter(offen).length*(1-a.length/N)**1.3)));
+// Nächste Frage: die, die das verbleibende Feld am stärksten teilt
+const nextQ=a=>{const f=alive(a);let best=-1,bv=-1;Q.forEach((q,i)=>{if(a.some(x=>x[0]===i))return;const v=f.map(x=>Object.entries(q[5]).reduce((s,[k,w])=>s+w*C[x.i].t[k],0)),m=v.reduce((s,x)=>s+x,0)/v.length,z=v.reduce((s,x)=>s+(x-m)**2,0)/v.length;if(z>bv){bv=z;best=i}});return best};
+const sceneOf=c=>{const m=Object.entries({sonne:c.t.warm,schnee:-c.t.warm,meer:c.t.meer,natur:c.t.natur,nacht:c.t.nacht,gross:c.t.gross,geheim:c.t.insider,neu:c.t.modern,alt:-c.t.modern,essen:c.t.essen});return m.sort((a,b)=>b[1]-a[1])};
+const pic=k=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>`;
+const ranked=()=>{const s=score(st.a);if(st.duo){const[w,x]=st.duo;return[w,x,...s.map(y=>y.i).filter(i=>i!==w&&i!==x)]}return s.map(x=>x.i)};
+function draw(){
+  const done=st.win!=null;$('game').hidden=done;$('ziel').hidden=!done;
+  if(done){$('duel').replaceChildren();return ziel()}
+  const k=st.a.length,fin=k>=N,f=alive(st.a),live=new Set(f.map(x=>x.i));
+  $('step').textContent=fin?'Finale':`Frage ${k+1} von ${N+1}`;$('back').disabled=!k;$('ml').hidden=fin;$('skip').hidden=fin;
+  $('tafel').innerHTML=C.map((c,i)=>[c.n,live.has(i),c]).filter(x=>offen(x[2])).sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([n,v])=>`<li class="${v?'':'out'}">${fin&&v?'? ? ?':n}</li>`).join('');
+  $('rest').textContent=fin?'Zwei Städte sind noch übrig':`Noch ${f.length} Ziele im Rennen`;
+  if(fin){$('frage').textContent='Blind entschieden: Welche Stadt ist es?';const[a,b]=f.map(x=>x.i),pa=sceneOf(C[a])[0][0],pb=sceneOf(C[b]).find(x=>x[0]!==pa)[0];
+    $('duel').innerHTML=[[a,pa],[b,pb]].map(([i,s])=>`<button class="pick" data-c="${i}">${pic(s)}<span>${C[i].d}</span></button>`).join('')}
+  else{const q=nextQ(st.a);$('frage').textContent=Q[q][0];$('duel').innerHTML=[1,3].map((j,n)=>`<button class="pick" data-q="${q}" data-v="${n?-1:1}">${pic(Q[q][j])}<span>${Q[q][j+1]}</span></button>`).join('')}
+}
+$('duel').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;
+  if(b.dataset.c){const w=+b.dataset.c,x=alive(st.a).map(y=>y.i).find(i=>i!==w);st.duo=[w,x];st.win=w;st.off=0}else st.a.push([+b.dataset.q,+b.dataset.v]);
+  save();draw();scrollTo(0,0);if(st.win!=null){$('stadt').focus({preventScroll:true});preise()}};
+$('back').onclick=()=>{st.a.pop();save();draw()};
+$('skip').onclick=()=>{st.a.push([nextQ(st.a),0]);save();draw()};
+$('neu').onclick=()=>{mon();st={a:[],duo:null,win:null,off:0};save();draw();scrollTo(0,0)};
+$('next').onclick=()=>{weiter();preise();scrollTo(0,0)};
+function weiter(){const o=ranked();st.off=(st.off+1)%o.length;st.win=o[st.off];save();draw()}
+
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+$('naechte').innerHTML=[1,2,3,4,5,6,7,10,14].map(n=>`<option>${n}</option>`).join('');$('naechte').value='3';
+$('pax').innerHTML=[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('');
+{const d=new Date();d.setDate(d.getDate()+28);d.setDate(d.getDate()+(5-d.getDay()+7)%7);$('hin').value=iso(d);$('hin').min=iso(new Date())}
+{const n=new Date();$('monat').innerHTML=Array.from({length:11},(_,i)=>{const d=new Date(n.getFullYear(),n.getMonth()+i,1);return`<option value="${iso(d).slice(0,7)}">${d.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</option>`}).join('')}
+const mon=()=>{$('monat').value=$('hin').value.slice(0,7)};
+// Zweiter Freitag im Monat, frühestens morgen
+$('monat').onchange=()=>{const[y,m]=$('monat').value.split('-').map(Number),d=new Date(y,m-1,8);d.setDate(8+(12-d.getDay())%7);const t=new Date();t.setDate(t.getDate()+1);$('hin').value=iso(d<t?t:d);save();draw()};
+const reise=()=>({hin:$('hin').value,rueck:plus($('hin').value,+$('naechte').value),pax:+$('pax').value});
+function link(){const c=C[st.win],t=reise();$('google').href='https://www.google.com/travel/flights?hl=de&curr=EUR&q='+encodeURIComponent(`Flights from BER to ${c.c} on ${t.hin} through ${t.rueck} nonstop`)}
+function ziel(){const c=C[st.win];$('step').textContent='Dein Ziel';$('stadt').textContent=`${c.n}, du bist dran`;$('warum').textContent=c.d;$('bild').innerHTML=S[sceneOf(c)[0][0]]();
+  $('direkt').textContent=`Direktflüge ab BER am 27.12.2026 geprüft${NUR[c.c]?NUR[c.c]==='W'?', nur im Winter gefunden':', nur im Sommer gefunden':''}. Günstigste Airlines dabei: ${[...new Set(ALT[c.c].flat().flatMap(x=>[x[4],x[5]]))].join(', ')}.`;link()}
+$('form').onsubmit=e=>{e.preventDefault();link();preise()};$('form').onchange=()=>{link();save()};
+
+// Live-Preise über den Kiwi.com-Connector der Person, die die Seite offen hat
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const zeit=t=>{const[d,z='']=t.split('T'),[y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+', '+z.slice(0,5)};
+function zeige(L){$('fl').replaceChildren(...L.map(([preis,hin,rueck,ap,a1,a2,url])=>{const li=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b');
+  t.append(`Hin ${zeit(hin)} · ${a1}`,document.createElement('br'),`Zurück ${zeit(rueck)} · ${a2}`,document.createElement('br'),`BER – ${ap}, direkt`);b.textContent=eur(preis);li.append(t,b);
+  if(/^https:\/\//.test(url||'')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Zum Angebot';li.append(a)}return li}))}
+function gemerkt(grund){const c=C[st.win],j=saison()==='S'?1:0,L=ALT[c.c][j].length?ALT[c.c][j]:ALT[c.c][1-j];zeige(L);
+  $('status').textContent=`${grund} Hier die günstigsten Funde vom 27.12.2026 für 1 Person und 2 bis 7 Nächte, unabhängig von deinen Daten.`}
+const tag=s=>s.split('-').reverse().join('/');
+async function suche(mcp,c,von,bis,t){
+  const r=await mcp.callTool('Kiwi.com','search-flight',{flyFrom:'BER',flyTo:c.c,departureDate:tag(von),departureDateTo:tag(bis),nights_in_dst_from:t.n,nights_in_dst_to:t.n,adults:t.pax,max_sector_stopovers:0,currency:'EUR',locale:'de'});
+  let d=r.payload??r.structuredContent;if(typeof d==='string')d=JSON.parse(d);if(!Array.isArray(d?.itineraries))throw{code:'format'};
+  return d.itineraries.filter(i=>i.outbound?.stops===0&&i.inbound?.stops===0&&typeof i.price==='number').sort((a,b)=>a.price-b.price).slice(0,3).map(i=>[i.price,i.outbound.departureTime,i.inbound.departureTime,i.outbound.route.at(-1),i.outbound.segments[0].carrierName,i.inbound.segments[0].carrierName,i.bookingUrl])}
+let lauf=0;
+async function preise(){
+  const id=++lauf,c=C[st.win],t={...reise(),n:+$('naechte').value},f=+$('flex').value,heute=iso(new Date());$('fl').replaceChildren();$('status').textContent=`Suche Direktflüge nach ${c.n} …`;
+  try{
+    const mcp=await Promise.race([self.claude?.use?.('mcp')??null,new Promise(r=>setTimeout(r,8000,null))]);
+    if(id!==lauf)return;if(!mcp)return gemerkt('Live-Preise sind in dieser Ansicht nicht verfügbar.');
+    const von=plus(t.hin,-f);let L=await suche(mcp,c,von<heute?heute:von,plus(t.hin,f),t),weit=false;
+    if(id===lauf&&!L.length){weit=true;L=await suche(mcp,c,heute>plus(t.hin,-30)?heute:plus(t.hin,-30),plus(t.hin,30),t)}
+    if(id!==lauf)return;
+    if(!L.length){$('status').textContent=`Rund um diesen Termin gibt es keinen Direktflug nach ${c.n}. Nimm einen anderen Termin oder die nächstbeste Stadt.`;return}
+    zeige(L);$('status').textContent=`${weit?'In deinem Zeitraum fliegt niemand direkt. Das sind die günstigsten Termine bis 30 Tage davor oder danach.':'Live von Kiwi.com.'} Hin und zurück, Gesamtpreis für ${t.pax} ${t.pax>1?'Personen':'Person'}, ${t.n} ${t.n>1?'Nächte':'Nacht'}. Stand ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr. Größeres Gepäck kostet oft extra.`
+  }catch(e){if(id!==lauf)return;console.warn('Kiwi',e?.code);
+    gemerkt({server_not_connected:'Für Live-Preise fehlt noch der Kiwi.com-Connector in deinen Claude-Einstellungen.',needs_reauth:'Verbinde den Kiwi.com-Connector in deinen Claude-Einstellungen neu.',consent_required:'Der Zugriff auf Kiwi.com ist noch nicht erlaubt. Tippe auf „Preise suchen“ und stimme zu.',not_granted:'Der Zugriff auf Kiwi.com wurde nicht erlaubt.'}[e?.code]||'Kiwi.com antwortet gerade nicht.')}}
+
+
+function snap(){return{st,f:[$('hin').value,$('naechte').value,$('pax').value]}}
+function save(){try{localStorage.setItem('wohin1',JSON.stringify(snap()))}catch{}h?.snapshot(snap)}
+const h=self.claude?.hot;
+function start(d){try{if(!d?.st)d=JSON.parse(localStorage.getItem('wohin1'))}catch{}
+  if(d?.st&&Array.isArray(d.st.a)){st=d.st;if(d.f?.[0]>=iso(new Date()))[$('hin').value,$('naechte').value,$('pax').value]=d.f}
+  mon();
+  draw();if(st.win!=null)preise()}
+h?.snapshot(snap);h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
