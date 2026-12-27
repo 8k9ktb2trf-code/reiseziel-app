@@ -14,6 +14,7 @@ Die Adresse funktioniert, sobald GitHub Pages eingeschaltet ist (Settings → Pa
 - `index.html`: die ganze App, ohne Build-Schritt
 - `sw.js`: macht das Spiel offline nutzbar
 - `manifest.webmanifest`, `icons/`: Name und Symbol
+- `bilder/`: Fotos von Wikimedia Commons, auf das App-Format zugeschnitten. Urheber, Lizenz und Quelle stehen in der App unter dem Foto und in `index.html` (`BILD`). Städte ohne Foto zeigen eine Zeichnung.
 - `fonts/`: Schrift Overpass (SIL Open Font License, siehe `fonts/OFL.txt`)
 
 Die Preise kommen live von der öffentlichen Kiwi.com-Schnittstelle `mcp.kiwi.com`. Ohne Verbindung zeigt die App keine Flüge, damit nie Preise zu falschen Daten erscheinen.
