@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Wohin ab Berlin</title>
-<meta name="claude:search" content="Ein Entweder-oder-Spiel, das eine europäische Stadt als nächstes Reiseziel findet, mit Direktflug ab Berlin (BER). Man wählt zwischen zwei illustrierten Karten, Städte fallen von der Abflugtafel, am Ende steht ein Ziel mit den drei günstigsten Direktflügen, live über Kiwi.com. Gelb wie Flughafenschilder. Reisequiz, Städtetrip-Finder.">
+<meta name="claude:search" content="Ein Entweder-oder-Spiel, das eine europäische Stadt als nächstes Reiseziel findet, mit Direktflug ab Berlin (BER). Man wählt zwischen zwei illustrierten Karten, Die Fragen wechseln bei jeder Runde. Städte fallen von der Abflugtafel, am Ende steht mit Feuerwerk ein Ziel mit Fotos und den drei günstigsten Direktflügen, live über Kiwi.com. Gelb wie Flughafenschilder. Reisequiz, Städtetrip-Finder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffd02b" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f3a42" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wohin">
@@ -37,6 +37,15 @@ h1:focus{outline:0}
 .hero{border-radius:18px;overflow:hidden;background:var(--card)}
 .hero svg{display:block;width:100%;height:clamp(200px,38vh,340px)}
 .hero div{padding:18px 22px}
+#fotos{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template:repeat(2,minmax(0,210px))/2fr 1fr;gap:12px}
+#fotos li{position:relative;border-radius:18px;overflow:hidden;background:var(--card)}#fotos li:first-child{grid-row:span 2}
+#fotos img{display:block;width:100%;height:100%;object-fit:cover}
+#fotos p{position:absolute;inset:auto 0 0;margin:0;padding:34px 14px 10px;color:#fff;background:linear-gradient(#0000,#000c);font-weight:800;line-height:1.25;max-width:none}
+#nachweis{margin-top:22px}#nachweis summary{cursor:pointer;min-height:44px;font-weight:600;align-content:center}#nachweis a{color:inherit}
+@media(max-width:620px){#fotos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw);scroll-padding-inline:max(16px,4vw);scrollbar-width:none}#fotos li{flex:0 0 86%;height:250px;scroll-snap-align:start}}
+#feuer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.auf h1{animation:rein .6s cubic-bezier(.2,1.5,.4,1) both}.auf .hero,.auf #fotos{animation:hoch .6s .15s ease-out both}
+@keyframes rein{from{transform:scale(.6);opacity:0}}@keyframes hoch{from{transform:translateY(40px);opacity:0}}
 label{display:grid;gap:3px;font-weight:600;font-size:15px}
 input,select{height:46px;border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
 #fl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -44,20 +53,22 @@ input,select{height:46px;border:2px solid var(--ink);border-radius:10px;backgrou
 #fl b{font-size:30px;font-weight:900;line-height:1}
 #fl a{grid-column:2;color:var(--red);font-weight:800;padding:8px 0}
 small{font-size:14px}[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><main>
 <header><span>Berlin BER → ?</span><span id="step"></span></header>
 <div id="game"><h1 id="frage"></h1><div class="duel" id="duel"></div>
 <div class="row"><button class="btn" id="back">Zurück</button><button class="btn" id="skip">Egal, beides</button><label id="ml">Reisemonat<select id="monat"></select></label></div>
-<section><h2 id="rest"></h2><ul id="tafel"></ul></section></div>
-<div id="ziel" hidden><h1 id="stadt" tabindex="-1"></h1><div class="hero"><svg id="bild" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><p id="warum"></p><p id="direkt"></p></div></div>
+<section><h2 id="rest"></h2><ul id="tafel"></ul><p id="pause" hidden><span id="pt"></span> <button class="btn" id="alle">Wieder mitspielen lassen</button></p></section></div>
+<div id="ziel" hidden><h1 id="stadt" tabindex="-1"></h1><ul id="fotos" tabindex="0" aria-label="Eindrücke" hidden></ul><div class="hero"><svg id="bild" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><p id="warum"></p><p id="direkt"></p></div></div>
 <section><h2>Die drei günstigsten Direktflüge</h2>
 <form class="row" id="form"><label>Hinflug<input type="date" id="hin" required></label><label>Nächte<select id="naechte"></select></label><label>Reisende<select id="pax"></select></label><label>Flexibel<select id="flex"><option value="0">genau</option><option value="1">± 1 Tag</option><option value="3" selected>± 3 Tage</option><option value="7">± 7 Tage</option></select></label><button class="btn go">Preise suchen</button></form>
 <p id="status" role="status"></p><ul id="fl"></ul></section>
 <div class="row"><a class="btn" id="google" target="_blank" rel="noopener">Bei Google Flüge ansehen</a><button class="btn" id="next">Nächstbeste Stadt</button><button class="btn" id="neu">Neu spielen</button></div></div>
+<details id="nachweis" hidden><summary>Bildnachweis</summary><small id="quellen"></small></details>
 <p id="tipp" hidden><small>Als App ablegen: in Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.</small></p>
 <p id="info" hidden><small>Für die Preise fragt die App direkt bei Kiwi.com an und sendet Ziel, Termin und Personenzahl. Dein Spielstand bleibt auf diesem Gerät.</small></p>
 </main>
+<canvas id="feuer" aria-hidden="true" hidden></canvas>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -148,6 +159,9 @@ const ALT={"LIS":[[[94,"2027-02-17T12:20","2027-02-22T05:55","LIS","Eurowings","
 "HEL":[[[146,"2027-02-19T12:30","2027-02-26T16:10","HEL","Eurowings","Eurowings"],[147,"2027-02-19T12:30","2027-02-26T17:45","HEL","Eurowings","Finnair"],[148,"2027-02-19T12:30","2027-02-25T11:40","HEL","Eurowings","Finnair"]],[[149,"2027-05-21T18:10","2027-05-27T07:10","HEL","Eurowings","Finnair"],[149,"2027-06-04T16:00","2027-06-08T18:20","HEL","Eurowings","Finnair"],[150,"2027-05-21T18:10","2027-05-26T07:10","HEL","Eurowings","Finnair"]]],
 "VIE":[[[155,"2027-02-20T10:50","2027-02-23T09:20","VIE","Austrian Airlines","Austrian Airlines"],[155,"2027-02-14T13:15","2027-02-20T08:25","VIE","Austrian Airlines","Austrian Airlines"],[155,"2027-02-20T10:50","2027-02-23T21:00","VIE","Austrian Airlines","Austrian Airlines"]],[[153,"2027-05-01T07:00","2027-05-08T17:45","VIE","Austrian Airlines","Austrian Airlines"],[153,"2027-05-01T07:00","2027-05-07T09:05","VIE","Austrian Airlines","Austrian Airlines"],[153,"2027-05-01T07:00","2027-05-07T11:30","VIE","Austrian Airlines","Austrian Airlines"]]],
 "BEG":[[[83,"2027-03-01T09:30","2027-03-08T07:00","BEG","Wizz Air","Wizz Air"],[83,"2027-01-15T14:40","2027-01-21T12:05","BEG","Wizz Air","Wizz Air"],[83,"2027-03-18T14:35","2027-03-24T07:00","BEG","Wizz Air","Wizz Air"]],[[94,"2027-05-29T09:15","2027-06-04T15:55","BEG","Air Serbia","Wizz Air"],[95,"2027-06-09T18:20","2027-06-16T15:55","BEG","Wizz Air","Wizz Air"],[95,"2027-05-07T20:15","2027-05-12T15:55","BEG","Air Serbia","Wizz Air"]]]};
+/* BILDER */
+const BILD={};
+/* /BILDER */
 // kleine Szenen aus wenigen Formen
 const sky=(a,b,id)=>`<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#${id})"/>`;
 const r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,o=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,l=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -170,7 +184,17 @@ geheim:()=>sky('#4b6a5c','#cfd9a3','h1')+p('M0 0H140V300H0Z','#c98a5a')+p('M260 
 alt:()=>sky('#f3b562','#fff0c9','l1')+[40,280].map(x=>r(x,90,80,210,'#b0744a')+[0,32,64].map(d=>r(x+d,72,17,20,'#b0744a')).join('')+r(x+32,140,16,40,'#4c2c1d',8)).join('')+r(120,160,160,140,'#cb8d5e')+[125,165,205,245].map(x=>r(x,144,22,18,'#cb8d5e')).join('')+p('M160 300V235Q200 180 240 235V300Z','#4c2c1d'),
 neu:()=>sky('#7fc6e6','#f0fbff','w1')+p('M30 260Q120 40 230 120T380 80L350 260Z','#f7fbfd')+p('M230 120Q300 170 380 80L350 260H240Z','#b9d3df')+[80,120,160,200].map((x,i)=>l(`M${x} 255Q${x+20} 190 ${x+50} ${150-i*6}`,'#8fb4c6',4)).join('')+r(0,258,400,42,'#3b9bb5')+l('M40 280h100M220 285h120','#bfe9f2',4),
 essen:()=>sky('#c4402c','#e9774a','e1')+`<ellipse cx="200" cy="185" rx="150" ry="82" fill="#fff"/><ellipse cx="200" cy="180" rx="108" ry="56" fill="#f1e3cc"/>`+[0,1,2,3,4].map(i=>l(`M${130+i*8} ${170+i*7}Q200 ${110+i*18} ${272-i*8} ${172+i*7}`,'#f3bd45',9)).join('')+o(185,160,16,'#b0291c')+o(218,172,14,'#b0291c')+l('M196 140q16-20 30-6','#2f7d4c',9),
-aktiv:()=>sky('#8ed0ea','#eaf8ee','v1')+p('M0 235Q200 200 400 240V300H0Z','#5c9a68')+[115,280].map(x=>`<circle cx="${x}" cy="215" r="48" fill="none" stroke="#23323b" stroke-width="8"/>`).join('')+l('M115 215L165 135H250L280 215M165 135L200 215H115M200 215L250 135L243 108H272M165 135L158 115M143 113H176','#e2492f',9)
+aktiv:()=>sky('#8ed0ea','#eaf8ee','v1')+p('M0 235Q200 200 400 240V300H0Z','#5c9a68')+[115,280].map(x=>`<circle cx="${x}" cy="215" r="48" fill="none" stroke="#23323b" stroke-width="8"/>`).join('')+l('M115 215L165 135H250L280 215M165 135L200 215H115M200 215L250 135L243 108H272M165 135L158 115M143 113H176','#e2492f',9),
+musik:()=>sky('#2c1a4d','#b0453c','j1')+o(200,120,90,'#ffd06b33')+p('M150 190Q120 200 122 235Q125 275 165 272Q195 268 200 240Q230 225 215 198Q200 178 180 190Z','#d9822b')+o(170,235,17,'#3a1d12')+l('M190 205L285 85','#6b3a1e',13)+l('M278 80L300 62','#3a1d12',20)+l('M166 240L288 84','#ffe9b8',2)+[[70,110],[330,190],[95,215]].map(([x,y])=>o(x,y,12,'#fff3d1')+l(`M${x+11} ${y}V${y-48}L${x+32} ${y-38}`,'#fff3d1',5)).join(''),
+markt:()=>sky('#f9d9a0','#fff4da','q1')+r(45,75,12,205,'#7a4a2a')+r(343,75,12,205,'#7a4a2a')+[0,1,2,3,4,5,6,7].map(i=>p(`M${40+i*40} 60h40v45q-20 22-40 0Z`,i%2?'#fff':'#c4201a')).join('')+r(35,200,330,90,'#a8683a')+[['#e2492f',70],['#f2a33a',135],['#6da544',200],['#f6d04a',265],['#8a3b6b',325]].map(([f,x])=>o(x-15,192,15,f)+o(x+15,192,15,f)+o(x,172,15,f)).join('')+r(35,200,330,10,'#7a4a2a'),
+therme:()=>sky('#f1c84b','#fbe9b0','t1')+[45,130,215,300].map(x=>p(`M${x} 170V95Q${x+27} 55 ${x+55} 95V170Z`,'#fff8e2')+p(`M${x+10} 170V100Q${x+27} 72 ${x+45} 100V170Z`,'#c98a2e')).join('')+r(0,170,400,20,'#fff8e2')+r(0,190,400,110,'#36a3b8')+l('M20 225h80M150 245h110M280 215h90M60 275h90','#a5e0e8',5)+[120,250].map(x=>o(x,205,16,'#c98660')+p(`M${x-32} 238Q${x} 205 ${x+32} 238Z`,'#c98660')).join('')+[90,200,310].map(x=>l(`M${x} 160q-14-18 0-34t0-34`,'#ffffffaa',7)).join(''),
+wein:()=>sky('#f08a5d','#ffe0a8','i1')+o(300,95,34,'#fff0c2')+p('M0 200Q110 130 230 190T400 170V300H0Z','#7f9a45')+[215,240,265].map(y=>l(`M0 ${y+20}Q200 ${y-22} 400 ${y+12}`,'#5b7432',6)).join('')+p('M130 60H215Q220 150 172 156Q125 150 130 60Z','#ffffff77')+p('M131 100H214Q210 150 172 154Q134 150 131 100Z','#8c1d3f')+r(168,154,8,85,'#fff')+r(135,236,74,9,'#fff',4),
+karte:()=>sky('#4c9aa8','#a9dbd9','z1')+p('M50 80L150 50L250 80L350 50V230L250 260L150 230L50 260Z','#fff6dc')+p('M150 50L250 80V260L150 230Z','#ecdcb4')+p('M70 130Q110 100 140 140T230 170L240 235L160 215L70 230Z','#a8c97a')+l('M85 210Q140 150 200 180T310 110','#c4201a',6)+p('M310 112Q285 80 290 62Q310 38 330 62Q335 80 310 112Z','#c4201a')+o(310,68,9,'#fff'),
+foto:()=>sky('#f7b7a3','#ffeede','f1')+r(75,95,250,155,'#2b3138',22)+r(135,72,75,40,'#2b3138',10)+r(75,130,250,70,'#c4552f')+o(200,168,62,'#dfe5e8')+o(200,168,48,'#1b2126')+o(200,168,30,'#2f6f8f')+o(188,155,10,'#cfeaf5')+o(295,114,9,'#ffd02b')+r(245,80,40,16,'#c4201a',5),
+design:()=>sky('#e9ecec','#fff','d1')+r(0,235,400,65,'#d8b98c')+r(40,40,120,85,'#0f3a42')+o(85,82,24,'#ffd02b')+p('M110 125L160 60V125Z','#e2492f')+p('M215 120Q215 95 240 95H320Q345 95 345 120V205H215Z','#e2712f')+r(200,175,160,42,'#f08a45',14)+l('M222 217L212 262M338 217L348 262','#5a3a22',8)+l('M95 262V165','#333',6)+p('M60 180L75 135H115L130 180Z','#ffd02b'),
+zelt:()=>sky('#16294f','#5f7fae','y1')+[[60,40],[120,75],[200,30],[290,60],[350,35],[250,95]].map(([x,y])=>o(x,y,3,'#fff')).join('')+p('M0 200L90 110L170 190L270 90L400 210V300H0Z','#2c4569')+p('M0 235Q200 205 400 240V300H0Z','#2f5a45')+p('M110 262L200 135L290 262Z','#f2a33a')+p('M200 135L290 262H225Z','#cf7a22')+p('M172 262L200 185L225 262Z','#ffe9a8'),
+buch:()=>sky('#6d4a34','#a87850','b2')+[0,1,2].map(j=>r(20,82+j*88,360,10,'#45291a')+['#c4201a','#ffd02b','#1f8fa6','#fff1d6','#5c9a68','#e2712f','#7a3444','#dfe5e8','#0f3a42','#f2a33a'].map((f,i)=>r(30+i*34,(22+i*(7+j)%4*6)+j*88,26,60-i*(7+j)%4*6,['#c4201a','#ffd02b','#1f8fa6','#fff1d6','#5c9a68','#e2712f','#7a3444','#dfe5e8','#0f3a42','#f2a33a'][(i+j*3)%10])).join('')).join(''),
+dach:()=>sky('#f0716a','#ffd9a0','r1')+o(95,150,38,'#fff0bf')+[[0,70,150],[60,60,175],[115,80,140],[190,60,165],[245,75,150],[315,85,135]].map(([x,w,y])=>r(x,y,w,120,'#7a3a52')).join('')+r(0,240,400,60,'#3a2233')+r(250,185,100,8,'#fff')+r(296,190,8,60,'#fff')+p('M268 145H296L282 168Z','#ffd02b')+r(280,166,4,19,'#fff')+p('M308 145H336L322 168Z','#e2492f')+r(320,166,4,19,'#fff')+l('M0 60Q200 130 400 50','#3a2233',3)+[50,115,180,245,310,365].map((x,i)=>o(x,[83,96,99,94,79,63][i],8,'#fff0bf')).join('')
 };
 // Merkmalsgewicht: links +, rechts −
 const Q=[
@@ -182,37 +206,108 @@ const Q=[
 ['Wofür gibst du Geld aus?','luxus','Einmal richtig gönnen','spar','Viel erleben für wenig',{teuer:1.1}],
 ['Was erzählst du zu Hause?','geheim','„Da war noch keiner von euch“','bekannt','„Einmal muss man das sehen“',{insider:1.1}],
 ['Vor welcher Kulisse?','neu','Glas und kühne Bögen','alt','Mauern mit Geschichte',{modern:1}],
-['Der perfekte Nachmittag?','essen','Drei Stunden am Esstisch','aktiv','Drei Stunden im Sattel',{essen:.8,natur:-.6}]
+['Der perfekte Nachmittag?','essen','Drei Stunden am Esstisch','aktiv','Drei Stunden im Sattel',{essen:.8,natur:-.6}],
+// ab hier nur anhängen: gespeicherte Spiele merken sich die Nummer
+['Was packst du zuerst ein?','sonne','Sonnenbrille und Sandalen','schnee','Mütze und dicke Socken',{warm:1.3}],
+['Womit wärmst du dich auf?','dach','Mit der Abendsonne auf dem Dach','therme','Im heißen Bad, wenn es draußen kühl ist',{warm:1.1}],
+['Welcher Himmel gefällt dir?','wein','Goldenes Licht über Weinbergen','zelt','Sternklare Nacht im Norden',{warm:1.1,essen:.4}],
+['Welches Getränk steht vor dir?','dach','Etwas mit Eiswürfeln','morgen','Etwas mit Dampf',{warm:1,nacht:.3}],
+['Wo hältst du Mittagsruhe?','sonne','Unter einer Palme','buch','Im Sessel bei Regen',{warm:1.2,meer:.3}],
+['Wie kommst du voran?','meer','Mit der Fähre','aktiv','Auf dem Rad durch die Straßen',{meer:1.1}],
+['Welches Geräusch macht dich ruhig?','meer','Wellen am Hafen','musik','Straßenmusik auf dem Platz',{meer:1.1,natur:.2}],
+['Wo endet der Spaziergang?','sonne','Am Strand','alt','Auf dem Burghof',{meer:1.1,warm:.4}],
+['Was liegt auf dem Teller?','meer','Der Fang von heute früh','wein','Käse und Schinken vom Land',{meer:1}],
+['Wo liest du dein Buch?','meer','Auf der Kaimauer','morgen','Im Kaffeehaus',{meer:1,gross:-.3}],
+['Wie viele Linien hat die U-Bahn?','gross','So viele, dass ich mich verfahre','klein','Welche U-Bahn?',{gross:1.2}],
+['Was tust du ohne Plan?','gross','Ins nächste Viertel fahren','klein','Noch eine Runde um den Marktplatz',{gross:1.1}],
+['Wie klingt der Platz am Abend?','gross','Hupen, Stimmen, tausend Lichter','zelt','Man hört die Grillen',{gross:1,natur:-.5}],
+['Wie viele Tage braucht die Stadt?','karte','Eine Woche reicht nicht','klein','Zwei Tage, dann kenne ich alle Ecken',{gross:1.2,insider:-.3}],
+['Was siehst du vom Turm?','gross','Häuser bis zum Horizont','wein','Dahinter gleich die Hügel',{gross:1,natur:-.4}],
+['Wann beginnt der Abend?','nacht','Wenn andere schlafen gehen','therme','Mit einem Bad um sechs',{nacht:1.1}],
+['Welche Eintrittskarte kaufst du?','musik','Konzert in einer kleinen Bar','museum','Ausstellung am Vormittag',{nacht:1}],
+['Wo lernst du Leute kennen?','nacht','Auf der Tanzfläche','markt','Am Marktstand',{nacht:1.1,essen:-.3}],
+['Was war gestern spät?','dach','Der letzte Drink','zelt','Der Sternenhimmel',{nacht:1,natur:-.6}],
+['Was brauchst du am Sonntag?','morgen','Einen sehr starken Kaffee nach langer Nacht','aktiv','Früh los, bevor es voll wird',{nacht:1}],
+['Welche Schuhe trägst du ein?','natur','Wanderschuhe','design','Neue Sneaker aus dem Laden',{natur:1.2}],
+['Was ist dein bestes Foto?','natur','Ein Gipfel im Morgenlicht','dach','Die Skyline am Abend',{natur:1.1,gross:-.3}],
+['Wo atmest du durch?','zelt','Weit draußen, ohne Empfang','therme','Im Bad mitten in der Stadt',{natur:1.1}],
+['Welchen Ausflug buchst du?','schnee','Raus zu Bergen und Tieren','alt','Führung durch die Altstadt',{natur:1.2,warm:-.3}],
+['Es regnet. Was nun?','natur','Jacke an und trotzdem raus','buch','Ab in die Bibliothek',{natur:1}],
+['Wo schläfst du?','luxus','Hotel mit Aussicht und Frühstück','zelt','Hauptsache sauber und günstig',{teuer:1.1}],
+['Das Restaurant hat keine Preise in der Karte.','luxus','Setzen und genießen','markt','Weiter zum Imbiss',{teuer:1.1}],
+['Was bringst du mit?','design','Ein Stück gutes Design','spar','Süßes für alle, für zehn Euro',{teuer:1,modern:.4}],
+['Wie rechnest du im Urlaub?','luxus','Gar nicht','karte','Je günstiger, desto länger bleibe ich',{teuer:1.1}],
+['Was kostet der Kaffee?','design','Fünf Euro, aber was für ein Café','morgen','Einen Euro, im Stehen',{teuer:1.1}],
+['Wie findest du dein Lokal?','geheim','Keine Schilder, nur Einheimische','foto','Das aus dem Reiseführer',{insider:1.1}],
+['Was schreibst du auf die Karte?','karte','„Schau erst mal nach, wo das liegt“','bekannt','„Es sieht wirklich so aus wie im Film“',{insider:1.2}],
+['Wie voll darf es sein?','geheim','Ich will den Ort für mich','foto','Wo alle sind, ist es schön',{insider:1.1,gross:-.3}],
+['Welche Reise reizt dich?','karte','Ein Land, das keiner kennt','museum','Ein Klassiker, endlich mal richtig',{insider:1.2}],
+['Was suchst du auf dem Flohmarkt?','markt','Etwas, dessen Zweck ich nicht kenne','bekannt','Den Magneten mit dem Wahrzeichen',{insider:1}],
+['Wo trinkst du deinen Kaffee?','design','Beton, Holz, viel Licht','buch','Samtsessel und alte Spiegel',{modern:1.1}],
+['Welches Museum zuerst?','neu','Das mit dem verrückten Dach','museum','Das mit den Säulen',{modern:1.1}],
+['Welches Haus würdest du kaufen?','design','Loft mit großen Fenstern','alt','Turmzimmer mit dicken Mauern',{modern:1.1}],
+['Wovon handelt die Stadtführung?','neu','Was hier gerade entsteht','alt','Wer hier vor 800 Jahren lebte',{modern:1.1}],
+['Welche Brücke nimmst du?','neu','Die weiße, die aussieht wie ein Segel','klein','Die krumme aus Stein',{modern:1}],
+['Wofür stehst du Schlange?','essen','Für das beste Essen der Stadt','foto','Für die beste Aussicht',{essen:1.1}],
+['Was planst du als Erstes?','markt','Wo wir essen','karte','Was wir sehen',{essen:1.1}],
+['Womit prahlst du im Büro?','wein','Mit dem Abendessen','aktiv','Mit den Kilometern',{essen:1,natur:-.4}],
+['Es ist drei Uhr nachmittags.','essen','Zweites Mittagessen','therme','Erst mal ins Wasser',{essen:1}],
+['Welchen Kurs machst du mit?','markt','Kochen mit einer Großmutter','musik','Tanzen mit Fremden',{essen:1,nacht:-.6}]
 ];
-const N=7;let st={a:[],duo:null,win:null,off:0};
+const N=7,PAUSE=15;
+// Verlauf auf diesem Gerät: zuletzt gefundene Städte und gestellte Fragen
+let vl={z:[],f:[]};try{const v=JSON.parse(localStorage.getItem('wohin-verlauf'));if(Array.isArray(v?.z)&&Array.isArray(v.f))vl=v}catch{}
+const vsave=()=>{try{localStorage.setItem('wohin-verlauf',JSON.stringify(vl))}catch{}};
+const merke=c=>{vl.z=[...vl.z.filter(x=>x!==c),c].slice(-PAUSE);vsave()};
+const frisch=()=>({a:[],duo:null,win:null,off:0,q:null,p:[...vl.z]});
+let st=frisch();
 // Nur in einer Jahreshälfte direkt ab BER
-const NUR={NCL:'S',TLL:'S',TOS:'W',RVN:'W'},saison=()=>{const m=+$('hin').value.slice(5,7);return m>=4&&m<=10?'S':'W'},offen=c=>!NUR[c.c]||NUR[c.c]===saison();
+const NUR={NCL:'S',TLL:'S',TOS:'W',RVN:'W'},saison=()=>{const m=+$('hin').value.slice(5,7);return m>=4&&m<=10?'S':'W'},offen=c=>!st.p?.includes(c.c)&&(!NUR[c.c]||NUR[c.c]===saison());
 const score=a=>{const s=C.map((c,i)=>({i,s:0})).filter(x=>offen(C[x.i]));for(const[q,v]of a)for(const k in Q[q][5])s.forEach(x=>x.s+=v*Q[q][5][k]*C[x.i].t[k]);return s.sort((x,y)=>y.s-x.s||x.i-y.i)};
 const alive=a=>score(a).slice(0,Math.max(2,Math.round(C.filter(offen).length*(1-a.length/N)**1.3)));
-// Nächste Frage: die, die das verbleibende Feld am stärksten teilt
-const nextQ=a=>{const f=alive(a);let best=-1,bv=-1;Q.forEach((q,i)=>{if(a.some(x=>x[0]===i))return;const v=f.map(x=>Object.entries(q[5]).reduce((s,[k,w])=>s+w*C[x.i].t[k],0)),m=v.reduce((s,x)=>s+x,0)/v.length,z=v.reduce((s,x)=>s+(x-m)**2,0)/v.length;if(z>bv){bv=z;best=i}});return best};
+// Nächste Frage: zufällig aus den fünf, die das verbleibende Feld am stärksten teilen.
+// Kürzlich gestellte Fragen setzen aus, schon abgefragte Merkmale zählen weniger.
+const haupt=q=>Object.keys(q[5])[0];
+function nextQ(a){const f=alive(a),da=new Set(a.map(x=>haupt(Q[x[0]])));let L=Q.map((q,i)=>i).filter(i=>!a.some(x=>x[0]===i));const neu=L.filter(i=>!vl.f.includes(i));if(neu.length>=5)L=neu;
+  L=L.map(i=>{const q=Q[i],v=f.map(x=>Object.entries(q[5]).reduce((s,[k,w])=>s+w*C[x.i].t[k],0)),m=v.reduce((s,x)=>s+x,0)/v.length;return[i,v.reduce((s,x)=>s+(x-m)**2,0)/v.length*(da.has(haupt(q))?.35:1)]}).sort((x,y)=>y[1]-x[1]).slice(0,5);
+  return L[Math.random()*L.length|0][0]}
+const frage=()=>{if(st.q==null||!Q[st.q]){st.q=nextQ(st.a);vl.f=[...vl.f.filter(x=>x!==st.q),st.q].slice(-35);vsave();save()}return st.q};
 const sceneOf=c=>{const m=Object.entries({sonne:c.t.warm,schnee:-c.t.warm,meer:c.t.meer,natur:c.t.natur,nacht:c.t.nacht,gross:c.t.gross,geheim:c.t.insider,neu:c.t.modern,alt:-c.t.modern,essen:c.t.essen});return m.sort((a,b)=>b[1]-a[1])};
 const pic=k=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>`;
 const ranked=()=>{const s=score(st.a);if(st.duo){const[w,x]=st.duo;return[w,x,...s.map(y=>y.i).filter(i=>i!==w&&i!==x)]}return s.map(x=>x.i)};
 function draw(){
   const done=st.win!=null;$('game').hidden=done;$('ziel').hidden=!done;
-  if(done){$('duel').replaceChildren();return ziel()}
+  if(done){$('duel').replaceChildren();return ziel()}fotos();
   const k=st.a.length,fin=k>=N,f=alive(st.a),live=new Set(f.map(x=>x.i));
   $('step').textContent=fin?'Finale':`Frage ${k+1} von ${N+1}`;$('back').disabled=!k;$('ml').hidden=fin;$('skip').hidden=fin;
   $('tafel').innerHTML=C.map((c,i)=>[c.n,live.has(i),c]).filter(x=>offen(x[2])).sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([n,v])=>`<li class="${v?'':'out'}">${fin&&v?'? ? ?':n}</li>`).join('');
+  $('pause').hidden=fin||!st.p?.length;$('pt').textContent=st.p?.length===1?'1 zuletzt gefundene Stadt setzt aus.':`${st.p?.length} zuletzt gefundene Städte setzen aus.`;
   $('rest').textContent=fin?'Zwei Städte sind noch übrig':`Noch ${f.length} Ziele im Rennen`;
   if(fin){$('frage').textContent='Blind entschieden: Welche Stadt ist es?';const[a,b]=f.map(x=>x.i),pa=sceneOf(C[a])[0][0],pb=sceneOf(C[b]).find(x=>x[0]!==pa)[0];
     $('duel').innerHTML=[[a,pa],[b,pb]].map(([i,s])=>`<button class="pick" data-c="${i}">${pic(s)}<span>${C[i].d}</span></button>`).join('')}
-  else{const q=nextQ(st.a);$('frage').textContent=Q[q][0];$('duel').innerHTML=[1,3].map((j,n)=>`<button class="pick" data-q="${q}" data-v="${n?-1:1}">${pic(Q[q][j])}<span>${Q[q][j+1]}</span></button>`).join('')}
+  else{const q=frage();$('frage').textContent=Q[q][0];$('duel').innerHTML=[1,3].map((j,n)=>`<button class="pick" data-q="${q}" data-v="${n?-1:1}">${pic(Q[q][j])}<span>${Q[q][j+1]}</span></button>`).join('')}
 }
 $('duel').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;
-  if(b.dataset.c){const w=+b.dataset.c,x=alive(st.a).map(y=>y.i).find(i=>i!==w);st.duo=[w,x];st.win=w;st.off=0}else st.a.push([+b.dataset.q,+b.dataset.v]);
-  save();draw();scrollTo(0,0);if(st.win!=null){$('stadt').focus({preventScroll:true});preise()}};
-$('back').onclick=()=>{st.a.pop();save();draw()};
-$('skip').onclick=()=>{st.a.push([nextQ(st.a),0]);save();draw()};
-$('neu').onclick=()=>{mon();st={a:[],duo:null,win:null,off:0};save();draw();scrollTo(0,0)};
+  if(b.dataset.c){const w=+b.dataset.c,x=alive(st.a).map(y=>y.i).find(i=>i!==w);st.duo=[w,x];st.win=w;st.off=0}else{st.a.push([+b.dataset.q,+b.dataset.v]);st.q=null}
+  save();draw();scrollTo(0,0);if(st.win!=null){merke(C[st.win].c);$('stadt').focus({preventScroll:true});feuerwerk();preise()}};
+$('back').onclick=()=>{st.q=st.a.pop()[0];save();draw()};
+$('skip').onclick=()=>{st.a.push([frage(),0]);st.q=null;save();draw()};
+$('neu').onclick=()=>{lauf++;mon();st=frisch();save();draw();scrollTo(0,0)};
+$('alle').onclick=()=>{vl.z=[];st.p=[];vsave();save();draw()};
 $('next').onclick=()=>{weiter();preise();scrollTo(0,0)};
-function weiter(){const o=ranked();st.off=(st.off+1)%o.length;st.win=o[st.off];save();draw()}
+// Feuerwerk über dem Ergebnis, rund drei Sekunden; aus bei reduzierter Bewegung
+let fw=0;
+function feuerwerk(n=8){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const id=++fw,cv=$('feuer'),x=cv.getContext('2d'),W=innerWidth,H=innerHeight,d=Math.min(devicePixelRatio||1,2),F=['#c4201a','#fffdf4','#1f8fa6','#f2583e','#0f3a42','#ff8fb0'],T=[];
+  cv.width=W*d;cv.height=H*d;x.scale(d,d);cv.hidden=false;$('ziel').classList.remove('auf');void $('ziel').offsetWidth;$('ziel').classList.add('auf');
+  const R=Array.from({length:n},(_,i)=>({t:i*230,x:W*(.12+.76*Math.random()),y:H*(.1+.38*Math.random()),f:F[i%F.length]})),s0=performance.now();let v=s0;
+  const bild=j=>{if(id!==fw)return;const t=j-s0,dt=Math.min((j-v)/1000,.05);v=j;x.clearRect(0,0,W,H);x.lineCap='round';
+    for(const r of R){const u=(t-r.t)/480;if(u>=0&&u<1){const e=1-(1-u)**2,y=H-(H-r.y)*e;x.strokeStyle=r.f;x.lineWidth=4;x.beginPath();x.moveTo(r.x,y+26*(1-u)+6);x.lineTo(r.x,y);x.stroke()}
+      if(u>=1&&!r.z){r.z=1;const g=Math.min(W,900)*(.3+.2*Math.random());for(let k=0;k<54;k++){const w=k/54*Math.PI*2,q=g*(k%3?1:.55)*(.85+.3*Math.random());T.push({x:r.x,y:r.y,vx:Math.cos(w)*q,vy:Math.sin(w)*q,l:1,s:.65+.35*Math.random(),f:k%3?r.f:'#fffdf4'})}}}
+    for(const p of T){if(p.l<=0)continue;p.l-=dt*p.s;p.vx*=1-1.9*dt;p.vy=p.vy*(1-1.9*dt)+150*dt;const a=p.x,b=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=Math.max(0,Math.min(1,p.l*1.6));x.strokeStyle=p.f;x.lineWidth=3.5;x.beginPath();x.moveTo(a-p.vx*.03,b-p.vy*.03);x.lineTo(p.x,p.y);x.stroke()}
+    x.globalAlpha=1;if(t<n*230+500||T.some(p=>p.l>0))requestAnimationFrame(bild);else cv.hidden=true};
+  requestAnimationFrame(bild)}
+function weiter(){const o=ranked();st.off=(st.off+1)%o.length;st.win=o[st.off];merke(C[st.win].c);save();draw();feuerwerk(3)}
 
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
@@ -225,7 +320,12 @@ const mon=()=>{$('monat').value=$('hin').value.slice(0,7)};
 $('monat').onchange=()=>{const[y,m]=$('monat').value.split('-').map(Number),d=new Date(y,m-1,8);d.setDate(8+(12-d.getDay())%7);const t=new Date();t.setDate(t.getDate()+1);$('hin').value=iso(d<t?t:d);save();draw()};
 const reise=()=>({hin:$('hin').value,rueck:plus($('hin').value,+$('naechte').value),pax:+$('pax').value});
 function link(){const c=C[st.win],t=reise();$('google').href='https://www.google.com/travel/flights?hl=de&curr=EUR&q='+encodeURIComponent(`Flights from BER to ${c.c} on ${t.hin} through ${t.rueck} nonstop`)}
-function ziel(){const c=C[st.win];$('step').textContent='Dein Ziel';$('stadt').textContent=`${c.n}, du bist dran`;$('warum').textContent=c.d;$('bild').innerHTML=S[sceneOf(c)[0][0]]();
+// Fotos der Stadt; lädt keins davon, bleibt die Zeichnung stehen
+let gezeigt=null;
+function fotos(c){const k=c?.c;if(gezeigt===k)return;gezeigt=k;const L=BILD[k]||[],u=$('fotos'),hero=document.querySelector('.hero svg'),auf=()=>{const da=u.children.length>0;u.hidden=!da;$('nachweis').hidden=!da;hero.style.display=da?'none':''};
+  u.replaceChildren(...L.map(([t],i)=>{const li=document.createElement('li'),m=new Image(),p=document.createElement('p');m.alt=`${t}, ${c.n}`;p.textContent=t;m.onerror=()=>{li.remove();auf()};m.src=`bilder/${k}-${i+1}.jpg`;li.append(m,p);return li}));u.scrollLeft=0;
+  $('quellen').replaceChildren(...L.flatMap(([t,wer,liz,url,lurl])=>{const a=document.createElement('a'),b=document.createElement('a');a.href=url;a.textContent=t;b.textContent=liz;if(lurl)b.href=lurl;a.target=b.target='_blank';a.rel=b.rel='noopener';return[a,`: ${wer}, `,b,', zugeschnitten',document.createElement('br')]}));auf()}
+function ziel(){const c=C[st.win];fotos(c);$('step').textContent='Dein Ziel';$('stadt').textContent=`${c.n}, du bist dran`;$('warum').textContent=c.d;$('bild').innerHTML=S[sceneOf(c)[0][0]]();
   $('direkt').textContent=`Direktflüge ab BER am 27.12.2026 geprüft${NUR[c.c]?NUR[c.c]==='W'?', nur im Winter gefunden':', nur im Sommer gefunden':''}. Günstigste Airlines dabei: ${[...new Set(ALT[c.c].flat().flatMap(x=>[x[4],x[5]]))].join(', ')}.`;link()}
 $('form').onsubmit=e=>{e.preventDefault();link();preise()};$('form').onchange=()=>{link();save()};
 
