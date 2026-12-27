@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Wohin ab Berlin</title>
-<meta name="claude:search" content="Ein Entweder-oder-Spiel, das eine europäische Stadt als nächstes Reiseziel findet, mit Direktflug ab Berlin (BER). Man wählt zwischen zwei illustrierten Karten, Die Fragen wechseln bei jeder Runde. Städte fallen von der Abflugtafel, am Ende steht mit Feuerwerk ein Ziel mit Fotos und den drei günstigsten Direktflügen, live über Kiwi.com. Gelb wie Flughafenschilder. Reisequiz, Städtetrip-Finder.">
+<meta name="claude:search" content="Ein Entweder-oder-Spiel, das eine europäische Stadt als nächstes Reiseziel findet, mit Direktflug ab Berlin (BER). Erst Reisezeitraum und Budget angeben, dann prüft die App live über Kiwi.com, welche Städte passen. Die Fragen richten sich nach Klima und Jahreszeit. Am Ende steht mit Feuerwerk ein Ziel mit den drei günstigsten Flügen und Tipps für günstigere Flughäfen mit Zuganschluss. Reisequiz, Städtetrip-Finder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffd02b" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f3a42" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wohin">
@@ -37,35 +37,37 @@ h1:focus{outline:0}
 .hero{border-radius:18px;overflow:hidden;background:var(--card)}
 .hero svg{display:block;width:100%;height:clamp(200px,38vh,340px)}
 .hero div{padding:18px 22px}
-#fotos{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:12px}
-#fotos li{position:relative;flex:1 1 0;height:clamp(210px,38vw,360px);border-radius:18px;overflow:hidden;background:var(--card)}
-#fotos img{display:block;width:100%;height:100%;object-fit:cover}
-#fotos p{position:absolute;inset:auto 0 0;margin:0;padding:34px 14px 10px;color:#fff;background:linear-gradient(#0000,#000c);font-weight:800;line-height:1.25;max-width:none}
-#nachweis{margin-top:22px}#nachweis summary{cursor:pointer;min-height:44px;font-weight:600;align-content:center}#nachweis a{color:inherit}
 #feuer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
-.auf h1{animation:rein .6s cubic-bezier(.2,1.5,.4,1) both}.auf .hero,.auf #fotos{animation:hoch .6s .15s ease-out both}
+.auf h1{animation:rein .6s cubic-bezier(.2,1.5,.4,1) both}.auf .hero{animation:hoch .6s .15s ease-out both}
 @keyframes rein{from{transform:scale(.6);opacity:0}}@keyframes hoch{from{transform:translateY(40px);opacity:0}}
 label{display:grid;gap:3px;font-weight:600;font-size:15px}
 input,select{height:46px;border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
-#fl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-#fl li{background:var(--card);border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
-#fl b{font-size:30px;font-weight:900;line-height:1}
-#fl a{grid-column:2;color:var(--red);font-weight:800;padding:8px 0}
+#fl,#bl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#fl li,#bl li{background:var(--card);border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+#fl b,#bl b{font-size:30px;font-weight:900;line-height:1}
+#fl a,#bl a{grid-column:2;color:var(--red);font-weight:800;padding:8px 0}
+#bahn{margin-top:26px}#rahmen label:nth-child(-n+2){flex:1 1 160px;max-width:230px}#budget{width:150px}#fix{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0 0;font-weight:600}#tafel small{font-weight:400}
+#los .go{margin-top:4px}#form{margin-bottom:14px}#game,#ziel,#start{margin-bottom:28px}#meld:empty{display:none}#meld{margin-top:16px;font-weight:600}
 small{font-size:14px}[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><main>
 <header><span>Berlin BER → ?</span><span id="step"></span></header>
-<div id="game"><h1 id="frage"></h1><div class="duel" id="duel"></div>
-<div class="row"><button class="btn" id="back">Zurück</button><button class="btn" id="skip">Egal, beides</button><label id="ml">Reisemonat<select id="monat"></select></label></div>
+<div id="start"><h1>Wann, wie lange, für wie viel?</h1><p>Die App prüft erst, welche der 40 Städte du in deinem Zeitraum direkt ab Berlin erreichst und bezahlen kannst. Nur die kommen ins Spiel.</p>
+<form id="los"><div class="row" id="rahmen"><label>Frühester Hinflug<input type="date" id="von" required></label><label>Späteste Rückreise<input type="date" id="bis" required></label><label>Nächte<select id="naechte"></select></label><label>Reisende<select id="pax"></select></label><label>Budget gesamt in €<input type="number" id="budget" inputmode="numeric" min="20" max="9999" step="1" required></label></div>
+<p><small>Das Budget gilt für die Anreise aller Reisenden: Hin- und Rückflug, bei Ausweichflughäfen samt Zug. Unterkunft und Gepäck sind nicht enthalten.</small></p>
+<button class="btn go" id="pruef">Ziele prüfen</button></form>
+<p id="meld" role="status"></p><div class="row"><button class="btn" id="mehr" hidden></button><button class="btn" id="ohnep" hidden>Ohne Preisprüfung spielen</button></div></div>
+<div id="game"><p id="fix"><span id="fixt"></span> <button class="btn" id="aend">Ändern</button></p><h1 id="frage"></h1><div class="duel" id="duel"></div>
+<div class="row"><button class="btn" id="back">Zurück</button><button class="btn" id="skip">Egal, beides</button></div>
 <section><h2 id="rest"></h2><ul id="tafel"></ul><p id="pause" hidden><span id="pt"></span> <button class="btn" id="alle">Wieder mitspielen lassen</button></p></section></div>
-<div id="ziel" hidden><h1 id="stadt" tabindex="-1"></h1><ul id="fotos" aria-label="Eindrücke" hidden></ul><div class="hero"><svg id="bild" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><p id="warum"></p><p id="direkt"></p></div></div>
-<section><h2>Die drei günstigsten Direktflüge</h2>
-<form class="row" id="form"><label>Hinflug<input type="date" id="hin" required></label><label>Nächte<select id="naechte"></select></label><label>Reisende<select id="pax"></select></label><label>Flexibel<select id="flex"><option value="0">genau</option><option value="1">± 1 Tag</option><option value="3" selected>± 3 Tage</option><option value="7">± 7 Tage</option></select></label><button class="btn go">Neu laden</button></form>
-<p id="status" role="status"></p><button class="btn" id="weit" hidden>Termine bis 30 Tage davor oder danach suchen</button><ul id="fl"></ul></section>
+<div id="ziel" hidden><h1 id="stadt" tabindex="-1"></h1><div class="hero"><svg id="bild" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><p id="warum"></p><p id="direkt"></p></div></div>
+<section><h2 id="fh">Die drei günstigsten Direktflüge</h2>
+<form id="form"><div id="platz"></div><button class="btn go">Neu laden</button></form>
+<p id="status" role="status"></p><button class="btn" id="weit" hidden>Bis 30 Tage davor und danach suchen</button><ul id="fl"></ul><div id="bahn" hidden><h2>Günstiger mit dem Zug</h2><p id="bt"></p><ul id="bl"></ul></div></section>
 <div class="row"><a class="btn" id="google" target="_blank" rel="noopener">Bei Google Flüge ansehen</a><button class="btn" id="next">Nächstbeste Stadt</button><button class="btn" id="neu">Neu spielen</button></div></div>
-<details id="nachweis" hidden><summary>Bildnachweis</summary><small id="quellen"></small></details>
 <p id="tipp" hidden><small>Als App ablegen: in Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.</small></p>
-<p id="info" hidden><small>Für die Preise fragt die App direkt bei Kiwi.com an und sendet Ziel, Termin und Personenzahl. Dein Spielstand bleibt auf diesem Gerät.</small></p>
+<p id="info" hidden><small>Für die Preise fragt die App direkt bei Kiwi.com an und sendet Ziele, Zeitraum und Personenzahl. Budget und Spielstand bleiben auf diesem Gerät.</small></p>
+<p><small>Klima: Mittelwerte aus Messreihen von NOAA (2006–2025) und NASA POWER, keine Vorhersage.</small></p>
 </main>
 <canvas id="feuer" aria-hidden="true" hidden></canvas>
 <script>
@@ -117,40 +119,51 @@ const C=[
 ['Belgrad','BEG','6 0 6 10 2 1 7 4 7','Hausboot-Clubs auf der Save und Grill bis Mitternacht.']
 ].map(([n,c,t,d])=>({n,c,d,t:Object.fromEntries(t.split(' ').map((v,i)=>[T[i],+v/5-1]))}));
 
-// Airlines der günstigsten Direktflüge, Kiwi.com, 27.12.2026
-const AIR={"LIS":["Eurowings","Ryanair"],"OPO":["Ryanair","Eurowings"],"BIO":["Eurowings"],"SVQ":["easyJet"],"XRY":["Eurowings"],"LPA":["Eurowings","easyJet"],"ROM":["Ryanair","easyJet"],"BLQ":["Eurowings","Ryanair"],"MIL":["Ryanair","Wizz Air Malta"],"EDI":["easyJet","Ryanair"],"NCL":["Eurowings"],"LON":["Ryanair","easyJet"],"DUB":["Ryanair","Aer Lingus"],"CPH":["Norwegian Air Sweden"],"OSL":["Norwegian Air Shuttle"],"TOS":["easyJet","Norwegian Air Shuttle"],"RVN":["Eurowings","easyJet"],"KEF":["Icelandair"],"TLL":["airBaltic"],"RIX":["airBaltic"],"VNO":["Wizz Air"],"BUD":["Ryanair","Wizz Air"],"SOF":["Ryanair","Wizz Air"],"SJJ":["Wizz Air"],"PRN":["easyJet","Wizz Air"],"LCA":["easyJet"],"BCN":["Ryanair","Vueling"],"VLC":["Ryanair","easyJet"],"MAD":["Ryanair"],"AGP":["Ryanair","Eurowings","easyJet"],"PMI":["Ryanair","easyJet"],"PAR":["Transavia France"],"NCE":["Eurowings","easyJet"],"NAP":["easyJet"],"ATH":["SKY express","Ryanair","Aegean"],"SKG":["easyJet","Ryanair"],"ARN":["Norwegian Air Sweden"],"HEL":["Eurowings","Finnair"],"VIE":["Austrian Airlines"],"BEG":["Wizz Air","Air Serbia"]};
-/* BILDER */
-const BILD={
-LIS:[["Straßenbahn in der Alfama", "Ingo Mehling", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Lissabon_-_Alfama_-_Largo_Santa_Luzia_-_Streetcar_-_1.jpg", "https://creativecommons.org/licenses/by-sa/4.0"], ["Torre de Belém", "Lisbon Photoshoots", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Bel%C3%A9m_Tower_and_the_25_de_Abril_Bridge_in_the_background.jpg", "https://creativecommons.org/licenses/by-sa/4.0", 0]],
-OPO:[["Ponte Dom Luís I", "Diego Delso", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Puente_Don_Luis_I,_Oporto,_Portugal,_2012-05-09,_DD_02.JPG", "https://creativecommons.org/licenses/by-sa/3.0"], ["Abend am Douro", "Wurminister", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Sonnenuntergang_am_Rio_Douro_in_Porto.jpg", "https://creativecommons.org/licenses/by-sa/3.0"]],
-BIO:[["Guggenheim-Museum", "Naotake Murayama", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Museo_Guggenheim,_Bilbao_(31273245344).jpg", "https://creativecommons.org/licenses/by/2.0"], ["Blick über Bilbao", "Fernando Pascullo", "CC BY 2.5", "https://commons.wikimedia.org/wiki/File:Casco_Viejo_de_Bilbao.jpg", "https://creativecommons.org/licenses/by/2.5"]],
-SVQ:[["Plaza de España", "Holger Uwe Schmitt", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:9._Mai_1929,_an_diesem_Tag_wurde_die_Iberoamerikanische_Ausstellung_in_Sevilla_er%C3%B6ffnet._01.jpg", "https://creativecommons.org/licenses/by-sa/4.0", 65], ["Metropol Parasol", "Holger Uwe Schmitt", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:%22Das_gr%C3%B6%C3%9Fte_Holzbauwerk_der_Welt%22._06.jpg", "https://creativecommons.org/licenses/by-sa/4.0", 85]],
-XRY:[["Kathedrale", "Draceane", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Catedral_de_Jerez_de_la_Frontera,_2023_(02).jpg", "https://creativecommons.org/licenses/by-sa/4.0"]],
-LPA:[["In der Altstadt Vegueta", "CARLOS TEIXIDOR CADENAS", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Antigua_ventana_canaria,_de_la_casa_del_etn%C3%B3grafo_P%C3%A9rez_Cruz,_en_el_barrio_de_Vegueta,_de_Las_Palmas_de_Gran_Canaria,_Espa%C3%B1a.jpg", "https://creativecommons.org/licenses/by-sa/4.0"]],
-ROM:[["Kolosseum", "FeaturedPics", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg", "https://creativecommons.org/licenses/by-sa/4.0"]],
-BLQ:[["Piazza Maggiore", "Fiorry", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Piazza_maggiore_bologna.jpg", "https://creativecommons.org/licenses/by-sa/4.0", 90], ["Arkaden", "NikyLovesMonuments", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:0370061039-MIBAC_NikyLovesMonuments_5.JPG", "https://creativecommons.org/licenses/by-sa/3.0"]],
-MIL:[["Mailänder Dom", "Steffen Schmitz", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Milano,_Duomo_with_Milan_Cathedral_and_Galleria_Vittorio_Emanuele_II,_2016.jpg", "https://creativecommons.org/licenses/by-sa/4.0"]],
-EDI:[["Blick vom Calton Hill", "Tharnton345", "Public domain", "https://commons.wikimedia.org/wiki/File:Edinburgh_from_Calton_Hill.jpg", ""]],
-NCL:[["Tyne Bridge", "herdiephoto", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Blue_Hour_in_the_City_(30372510485).jpg", "https://creativecommons.org/licenses/by/2.0"]],
-LON:[["Tower Bridge", "Diliff", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Feb_2006.jpg", "https://creativecommons.org/licenses/by-sa/3.0"], ["Themse und Westminster", "pingnews.com", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:London_-_Westminster_from_the_Eye_(28953026046).jpg", "https://creativecommons.org/licenses/by-sa/2.0"]],
-DUB:[["Ha’penny Bridge", "Gunnar Klack", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:2002-05-Dublin-Ha-penny-Bridge-1.jpg", "https://creativecommons.org/licenses/by-sa/4.0"]],
-CPH:[["Nyhavn", "News Oresund", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:20200327_KBH_Nyhavn_3_50A3944_(49720348422).jpg", "https://creativecommons.org/licenses/by/2.0", 10], ["Am Tivoli", "Liberaler Humanist", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Bernstorffsgade_7,_K%C3%B8benhavn.jpg", "https://creativecommons.org/licenses/by-sa/3.0"]],
-OSL:[["Oper am Fjord", "Olavfin", "Public domain", "https://commons.wikimedia.org/wiki/File:P%C3%A5_operataket.jpg", "", 75], ["Aker Brygge", "Chris Nyborg", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Oslo_Aker_Brygge_2005_June_19.jpg", "http://creativecommons.org/licenses/by-sa/3.0/"]],
-TOS:[["Tromsø von oben", "JoachimKohler-HB", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Troms%C3%B8_vom_Fjellheisen_aus_gesehen.jpg", "https://creativecommons.org/licenses/by-sa/4.0"]],
-RVN:[["Winter in Rovaniemi", "Rucksack Magazine rucksackmag", "CC0", "https://commons.wikimedia.org/wiki/File:Cabin_in_Winter_Wonderland_(Unsplash).jpg", "http://creativecommons.org/publicdomain/zero/1.0/deed.en", 35], ["Rentier im Wald", "Jani Uusitalo", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Deer3.jpg", "https://creativecommons.org/licenses/by/2.0"]],
-KEF:[["Blick von der Hallgrímskirkja", "Andreas Tille", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Reykjav%C3%ADk_s%C3%A9%C3%B0_%C3%BAr_Hallgr%C3%ADmskirkju.jpeg", "https://creativecommons.org/licenses/by-sa/3.0"], ["Bunte Dächer", "Gerd Eichmann", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Reykjavik-46-vom_Hallgrimskirchturm-2018-gje.jpg", "https://creativecommons.org/licenses/by-sa/4.0"]],
-TLL:[["Stadtmauer", "Adbar", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Tallinn_city_wall.JPG", "https://creativecommons.org/licenses/by-sa/3.0", 85], ["Alexander-Newski-Kathedrale", "Eric Fischer", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:2018-04-21-16-58-56-IMG_7691_(39989368553).jpg", "https://creativecommons.org/licenses/by/2.0", 35]],
-VNO:[["Kathedrale", "Brian Toward from London, United Kingdom", "CC0", "https://commons.wikimedia.org/wiki/File:286_vilnius_Cathedral_Square_(16955003706).jpg", "http://creativecommons.org/publicdomain/zero/1.0/deed.en"]],
-SJJ:[["Blick über die Stadt", "Julian Nyča", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sarajevo_City_Panorama.JPG", "https://creativecommons.org/licenses/by-sa/4.0"], ["Baščaršija bei Nacht", "Natalie Wilson from Edinburgh, Scotland", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Bascarsija_at_night.jpg", "https://creativecommons.org/licenses/by/2.0"]],
-LCA:[["Hala Sultan Tekke am Salzsee", "August Dominus", "CC0", "https://commons.wikimedia.org/wiki/File:Cipar_17._rujna_2025.jpg", "http://creativecommons.org/publicdomain/zero/1.0/deed.en"]],
-BCN:[["Blick über Barcelona", "dronepicr", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Aerial_view_of_La_Sagrada_Familia,_Barcelona,_Spain_(51227006134).jpg", "https://creativecommons.org/licenses/by/2.0"]],
-VLC:[["Stadt der Künste", "Maribelle71", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Ciudad_de_las_Artes_y_las_Ciencias,_Valencia.jpg", "https://creativecommons.org/licenses/by/2.0"]],
-SOF:[["Witoscha-Boulevard", "Bin im Garten", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Boulevard_Vitosha_IMG_2900.jpg", "https://creativecommons.org/licenses/by-sa/3.0"]],
-AGP:[["Alcazaba", "Olaf Tausch", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:M%C3%A1laga_Alcazaba_04.jpg", "https://creativecommons.org/licenses/by/3.0"]],
-NAP:[["Golf mit Vesuv", "Wolfgang Moroder", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Naples_from_the_Castello_Sant_Elmo_with_Abbazia_San_Martino_the_port_and_the_Vesuv.jpg", "https://creativecommons.org/licenses/by-sa/3.0"]],
-SKG:[["Weißer Turm", "www.bdmundo.com", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:White_Tower_of_Thessaloniki_(23860961085).jpg", "https://creativecommons.org/licenses/by-sa/2.0"]],
-VIE:[["Oberes Belvedere", "Murdockcrc", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Upper_Belvedere_LCD-toneedit2_NR.jpg", "https://creativecommons.org/licenses/by/3.0"]]};
-/* /BILDER */
+// Klima je Monat: mittlere Tageshöchsttemperatur °C und Regentage (NOAA GHCN-Daily, 2006–2025), Klarheit des Himmels in % (NASA POWER/CERES)
+const KL={LIS:[[15,16,18,20,23,26,28,29,27,23,18,15],[50,55,56,60,63,63,65,66,62,56,52,51],[10,10,8,8,5,3,0,1,4,8,10,9]],
+OPO:[[14,16,17,19,21,23,25,26,24,22,17,15],[45,52,52,55,58,60,64,64,61,52,48,46],[12,12,11,10,7,5,4,2,7,11,12,13]],
+BIO:[[14,15,17,19,21,24,26,27,25,22,17,15],[38,43,47,49,50,51,52,52,53,47,40,40],[14,13,12,11,11,9,7,8,10,10,16,13]],
+SVQ:[[16,18,21,24,29,33,37,37,32,27,20,17],[55,56,57,58,62,67,70,69,63,58,55,55],[6,6,8,7,4,1,0,0,3,6,6,6]],
+XRY:[[17,18,21,23,28,31,35,35,31,27,21,18],[56,58,59,62,65,68,70,68,63,59,56,54],[7,7,8,6,4,1,0,0,3,6,8,7]],
+LPA:[[21,21,22,23,24,26,28,28,28,27,24,23],[56,57,60,60,60,59,54,57,61,59,55,54],[2,3,2,1,0,0,0,0,1,2,3,3]],
+ROM:[[13,14,16,20,24,29,32,32,28,23,18,13],[45,50,54,57,60,65,68,66,59,54,47,46],[9,8,8,7,6,4,2,2,6,6,10,10]],
+BLQ:[[8,11,15,20,24,29,32,31,26,20,14,8],[40,46,50,52,54,58,61,60,55,47,39,40],[6,6,7,8,8,6,5,5,7,7,9,7]],
+MIL:[[8,10,15,18,22,28,30,30,25,19,12,8],[44,47,50,49,51,56,59,57,54,45,40,42],[4,6,5,8,11,7,6,5,5,7,10,4]],
+EDI:[[7,8,10,13,16,18,20,19,17,14,10,8],[33,38,40,44,45,40,40,41,41,37,35,31],[12,11,10,8,10,10,13,11,10,13,12,13]],
+NCL:[[7,8,9,12,15,18,20,19,17,13,10,7],[34,38,41,45,45,41,42,42,43,37,34,33],[12,11,10,8,9,10,12,11,9,13,14,13]],
+LON:[[8,10,12,16,19,22,24,23,21,16,12,10],[36,39,43,47,46,46,46,45,46,40,37,35],[11,11,9,7,8,8,8,8,8,10,12,11]],
+DUB:[[8,9,11,13,16,19,20,20,18,15,11,9],[36,40,43,46,46,43,42,42,43,41,38,35],[12,13,12,11,12,12,13,13,13,13,14,13]],
+CPH:[[4,4,7,13,18,21,23,22,19,13,8,5],[28,34,45,51,52,51,50,49,47,39,29,25],[12,9,8,6,7,8,8,10,8,11,11,13]],
+OSL:[[0,1,6,12,17,22,23,21,17,10,5,1],[28,35,46,48,49,51,48,47,45,38,30,27],[10,10,7,8,10,10,12,12,10,10,11,11]],
+TOS:[[-1,-1,1,4,10,13,17,16,12,6,2,0],[29,29,39,46,45,41,40,40,37,33,27,0],[14,14,17,15,12,11,10,12,15,15,14,14]],
+RVN:[[-8,-7,-1,5,12,18,21,18,12,4,-1,-4],[31,39,49,50,47,46,46,44,39,33,28,27],[9,8,7,7,8,9,10,9,9,10,11,11]],
+KEF:[[3,4,5,8,10,13,15,14,12,8,5,3],[28,31,43,48,48,45,43,43,39,37,29,30],[21,21,18,17,16,14,16,15,20,19,19,19]],
+TLL:[[-1,-1,4,10,16,20,23,21,17,10,5,2],[26,34,47,50,54,50,51,49,43,35,25,24],[13,12,9,7,7,9,9,11,10,13,14,14]],
+RIX:[[-1,-1,4,10,16,20,23,22,18,11,5,1],[29,37,45,49,51,50,49,48,44,36,25,25],0],
+VNO:[[-2,0,6,13,19,23,24,24,19,11,5,1],[31,38,45,48,50,49,47,48,46,36,25,26],0],
+BUD:[[5,8,13,19,23,28,30,29,24,18,11,6],[35,41,47,52,51,52,54,55,50,46,37,32],[6,7,5,5,8,6,6,5,6,6,6,6]],
+SOF:[[4,7,13,17,21,25,28,29,23,18,11,6],[43,46,46,48,49,53,57,58,52,49,44,41],[7,6,8,8,10,10,6,5,6,6,6,7]],
+SJJ:[[5,8,12,18,22,26,29,30,24,17,11,5],[41,42,46,46,48,53,57,58,51,49,43,40],[11,10,10,10,12,10,8,7,8,8,9,10]],
+PRN:[[4,10,14,18,22,28,32,32,26,19,12,6],[40,45,47,49,51,56,59,60,53,50,44,39],[6,5,6,7,8,6,4,4,4,5,6,5]],
+LCA:[[18,18,20,24,27,31,34,34,32,28,24,20],[51,54,59,62,64,68,68,67,66,62,57,51],[8,6,4,3,1,0,0,0,0,2,3,8]],
+BCN:[[14,15,17,19,22,26,29,30,27,23,18,15],[51,53,55,55,57,61,62,60,55,52,51,50],[4,4,5,6,4,3,2,4,6,6,4,3]],
+VLC:[[17,18,20,22,26,29,31,32,29,26,20,18],[54,55,56,56,59,64,65,62,57,56,53,52],[3,3,5,5,4,3,1,2,5,4,5,3]],
+MAD:[[10,12,16,19,24,29,34,33,27,21,14,11],[51,54,55,57,60,65,69,67,62,56,51,51],[6,6,7,8,5,4,1,1,3,6,7,5]],
+AGP:[[18,18,20,22,25,29,32,32,29,25,21,18],[56,56,57,59,63,67,68,66,61,57,54,53],[5,5,7,5,3,0,0,0,2,4,5,5]],
+PMI:[[16,16,18,20,23,28,30,31,28,25,20,17],[51,53,57,58,60,65,65,63,57,54,49,49],[6,6,6,5,3,2,0,2,6,6,8,6]],
+PAR:[[8,10,13,18,21,25,27,26,22,17,12,9],[34,41,46,51,49,50,51,50,51,44,36,34],[9,10,10,7,10,8,7,8,7,10,10,11]],
+NCE:[[13,14,16,18,21,25,28,28,25,22,18,14],[48,51,54,55,56,62,64,63,59,53,48,48],[6,6,6,6,5,4,1,2,4,6,8,6]],
+NAP:[[14,14,16,20,24,29,32,32,28,24,19,15],[46,49,52,56,60,65,67,66,60,55,48,46],[9,9,8,7,5,3,2,2,6,6,11,8]],
+ATH:[[14,15,18,21,26,31,34,34,30,24,20,16],[47,49,54,58,61,66,69,68,62,56,49,45],[6,6,4,3,2,2,0,1,3,4,4,5]],
+SKG:[[10,12,15,20,25,30,33,33,28,21,16,12],[45,47,49,52,56,60,64,63,57,51,46,44],[6,5,6,6,5,5,2,3,5,5,6,6]],
+ARN:[[1,2,5,11,17,22,24,22,17,11,6,3],[26,33,45,52,53,53,53,51,46,37,28,25],[9,8,7,6,7,8,8,10,8,9,11,11]],
+HEL:[[-1,-1,3,9,15,20,22,21,16,10,5,2],[28,35,46,49,51,47,48,47,42,35,26,25],[12,9,8,8,7,8,8,10,9,11,13,13]],
+VIE:[[4,7,12,18,21,26,28,27,22,16,9,5],[34,40,45,51,49,50,51,52,48,42,34,32],[9,8,7,6,11,8,9,8,7,7,7,8]],
+BEG:[[6,9,14,19,23,28,30,30,25,19,13,7],[37,42,46,50,51,53,57,57,51,48,42,36],[9,8,8,8,10,10,5,6,6,6,8,8]]};
+// Ausweichflughäfen mit Direktzug bis 1,5 Stunden: Flughafen, Ort, Startbahnhof, Zielbahnhof, Minuten, grober Preis je Strecke und Person
+const ZUG={VIE:[['BTS','Bratislava','Bratislava hl. st.','Wien Hbf',60,14]],LON:[['BHX','Birmingham','Birmingham International','London Euston',80,22]],EDI:[['GLA','Glasgow','Glasgow Queen Street','Edinburgh Waverley',50,18],['NCL','Newcastle','Newcastle','Edinburgh Waverley',85,18]],NCL:[['EDI','Edinburgh','Edinburgh Waverley','Newcastle',85,18]],BLQ:[['FLR','Florenz','Firenze S. M. Novella','Bologna Centrale',40,15],['RMI','Rimini','Rimini','Bologna Centrale',65,11],['MIL','Mailand','Milano Centrale','Bologna Centrale',65,20]],MIL:[['VRN','Verona','Verona Porta Nuova','Milano Centrale',75,15],['BLQ','Bologna','Bologna Centrale','Milano Centrale',65,20]],ROM:[['NAP','Neapel','Napoli Centrale','Roma Termini',70,20]],NAP:[['ROM','Rom','Roma Termini','Napoli Centrale',70,20]],SVQ:[['XRY','Jerez','Jerez de la Frontera','Sevilla Santa Justa',65,12]],XRY:[['SVQ','Sevilla','Sevilla Santa Justa','Jerez de la Frontera',65,12]]};
+// Flughäfen, die zu einer Stadt gehören
+const HAFEN={MXP:'MIL',BGY:'MIL',LIN:'MIL',FCO:'ROM',CIA:'ROM',STN:'LON',LGW:'LON',LTN:'LON',LHR:'LON',LCY:'LON',SEN:'LON',CDG:'PAR',ORY:'PAR',BVA:'PAR',NYO:'ARN',BMA:'ARN'};
 // kleine Szenen aus wenigen Formen
 const sky=(a,b,id)=>`<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#${id})"/>`;
 const r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,o=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,l=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -185,9 +198,9 @@ zelt:()=>sky('#16294f','#5f7fae','y1')+[[60,40],[120,75],[200,30],[290,60],[350,
 buch:()=>sky('#6d4a34','#a87850','b2')+[0,1,2].map(j=>r(20,82+j*88,360,10,'#45291a')+['#c4201a','#ffd02b','#1f8fa6','#fff1d6','#5c9a68','#e2712f','#7a3444','#dfe5e8','#0f3a42','#f2a33a'].map((f,i)=>r(30+i*34,(22+i*(7+j)%4*6)+j*88,26,60-i*(7+j)%4*6,['#c4201a','#ffd02b','#1f8fa6','#fff1d6','#5c9a68','#e2712f','#7a3444','#dfe5e8','#0f3a42','#f2a33a'][(i+j*3)%10])).join('')).join(''),
 dach:()=>sky('#f0716a','#ffd9a0','r1')+o(95,150,38,'#fff0bf')+[[0,70,150],[60,60,175],[115,80,140],[190,60,165],[245,75,150],[315,85,135]].map(([x,w,y])=>r(x,y,w,120,'#7a3a52')).join('')+r(0,240,400,60,'#3a2233')+r(250,185,100,8,'#fff')+r(296,190,8,60,'#fff')+p('M268 145H296L282 168Z','#ffd02b')+r(280,166,4,19,'#fff')+p('M308 145H336L322 168Z','#e2492f')+r(320,166,4,19,'#fff')+l('M0 60Q200 130 400 50','#3a2233',3)+[50,115,180,245,310,365].map((x,i)=>o(x,[83,96,99,94,79,63][i],8,'#fff0bf')).join('')
 };
-// Merkmalsgewicht: links +, rechts −
+// Merkmalsgewicht: links +, rechts −. Danach Bedingungen links/rechts (siehe WENN): nur Städte, auf die die Antwort im Reisezeitraum zutrifft, bleiben im Spiel
 const Q=[
-['Welches Licht brauchst du?','sonne','Sonne auf der Haut','schnee','Klare, kalte Luft',{warm:1.4}],
+['Welches Licht brauchst du?','sonne','Sonne auf der Haut','schnee','Klare, kalte Luft',{warm:1.4},'sonnig','kalt'],
 ['Wo wachst du auf?','meer','Mit Blick aufs Wasser','stadt','Mitten in der Altstadt',{meer:1.3}],
 ['Wie viel Stadt darf es sein?','gross','Metropole, die nie schläft','klein','Klein genug zum Schlendern',{gross:1.2}],
 ['Wann bist du am liebsten unterwegs?','nacht','Tanzen bis vier Uhr','morgen','Frühstück um acht',{nacht:1.1}],
@@ -197,30 +210,30 @@ const Q=[
 ['Vor welcher Kulisse?','neu','Glas und kühne Bögen','alt','Mauern mit Geschichte',{modern:1}],
 ['Der perfekte Nachmittag?','essen','Drei Stunden am Esstisch','aktiv','Drei Stunden im Sattel',{essen:.8,natur:-.6}],
 // ab hier nur anhängen: gespeicherte Spiele merken sich die Nummer
-['Was packst du zuerst ein?','sonne','Sonnenbrille und Sandalen','schnee','Mütze und dicke Socken',{warm:1.3}],
-['Womit wärmst du dich auf?','dach','Mit der Abendsonne auf dem Dach','therme','Im heißen Bad, wenn es draußen kühl ist',{warm:1.1}],
-['Welcher Himmel gefällt dir?','wein','Goldenes Licht über Weinbergen','zelt','Sternklare Nacht im Norden',{warm:1.1,essen:.4}],
-['Welches Getränk steht vor dir?','dach','Etwas mit Eiswürfeln','morgen','Etwas mit Dampf',{warm:1,nacht:.3}],
-['Wo hältst du Mittagsruhe?','sonne','Unter einer Palme','buch','Im Sessel bei Regen',{warm:1.2,meer:.3}],
+['Was packst du zuerst ein?','sonne','Sonnenbrille und Sandalen','schnee','Mütze und dicke Socken',{warm:1.3},'sonnig','kalt'],
+['Womit wärmst du dich auf?','dach','Mit der Abendsonne auf dem Dach','therme','Im heißen Bad, wenn es draußen kühl ist',{warm:1.1},'sonnig','frisch'],
+['Welcher Himmel gefällt dir?','wein','Goldenes Licht über Weinbergen','zelt','Sternklare Nacht im Norden',{warm:1.1,essen:.4},'mild','nordnacht'],
+['Welches Getränk steht vor dir?','dach','Etwas mit Eiswürfeln','morgen','Etwas mit Dampf',{warm:1,nacht:.3},'sonnig','frisch'],
+['Wo hältst du Mittagsruhe?','sonne','Unter einer Palme','buch','Im Sessel bei Regen',{warm:1.2,meer:.3},'palme','regen'],
 ['Wie kommst du voran?','meer','Mit der Fähre','aktiv','Auf dem Rad durch die Straßen',{meer:1.1}],
 ['Welches Geräusch macht dich ruhig?','meer','Wellen am Hafen','musik','Straßenmusik auf dem Platz',{meer:1.1,natur:.2}],
-['Wo endet der Spaziergang?','sonne','Am Strand','alt','Auf dem Burghof',{meer:1.1,warm:.4}],
+['Wo endet der Spaziergang?','sonne','Am Strand','alt','Auf dem Burghof',{meer:1.1,warm:.4},'strand',''],
 ['Was liegt auf dem Teller?','meer','Der Fang von heute früh','wein','Käse und Schinken vom Land',{meer:1}],
-['Wo liest du dein Buch?','meer','Auf der Kaimauer','morgen','Im Kaffeehaus',{meer:1,gross:-.3}],
+['Wo liest du dein Buch?','meer','Auf der Kaimauer','morgen','Im Kaffeehaus',{meer:1,gross:-.3},'mild',''],
 ['Wie viele Linien hat die U-Bahn?','gross','So viele, dass ich mich verfahre','klein','Welche U-Bahn?',{gross:1.2}],
 ['Was tust du ohne Plan?','gross','Ins nächste Viertel fahren','klein','Noch eine Runde um den Marktplatz',{gross:1.1}],
-['Wie klingt der Platz am Abend?','gross','Hupen, Stimmen, tausend Lichter','zelt','Man hört die Grillen',{gross:1,natur:-.5}],
+['Wie klingt der Platz am Abend?','gross','Hupen, Stimmen, tausend Lichter','zelt','Man hört die Grillen',{gross:1,natur:-.5},'','grillen'],
 ['Wie viele Tage braucht die Stadt?','karte','Eine Woche reicht nicht','klein','Zwei Tage, dann kenne ich alle Ecken',{gross:1.2,insider:-.3}],
 ['Was siehst du vom Turm?','gross','Häuser bis zum Horizont','wein','Dahinter gleich die Hügel',{gross:1,natur:-.4}],
 ['Wann beginnt der Abend?','nacht','Wenn andere schlafen gehen','therme','Mit einem Bad um sechs',{nacht:1.1}],
 ['Welche Eintrittskarte kaufst du?','musik','Konzert in einer kleinen Bar','museum','Ausstellung am Vormittag',{nacht:1}],
 ['Wo lernst du Leute kennen?','nacht','Auf der Tanzfläche','markt','Am Marktstand',{nacht:1.1,essen:-.3}],
-['Was war gestern spät?','dach','Der letzte Drink','zelt','Der Sternenhimmel',{nacht:1,natur:-.6}],
+['Was war gestern spät?','dach','Der letzte Drink','zelt','Der Sternenhimmel',{nacht:1,natur:-.6},'','sterne'],
 ['Was brauchst du am Sonntag?','morgen','Einen sehr starken Kaffee nach langer Nacht','aktiv','Früh los, bevor es voll wird',{nacht:1}],
 ['Welche Schuhe trägst du ein?','natur','Wanderschuhe','design','Neue Sneaker aus dem Laden',{natur:1.2}],
 ['Was ist dein bestes Foto?','natur','Ein Gipfel im Morgenlicht','dach','Die Skyline am Abend',{natur:1.1,gross:-.3}],
 ['Wo atmest du durch?','zelt','Weit draußen, ohne Empfang','therme','Im Bad mitten in der Stadt',{natur:1.1}],
-['Welchen Ausflug buchst du?','schnee','Raus zu Bergen und Tieren','alt','Führung durch die Altstadt',{natur:1.2,warm:-.3}],
+['Welchen Ausflug buchst du?','natur','Raus zu Bergen und Tieren','alt','Führung durch die Altstadt',{natur:1.2}],
 ['Es regnet. Was nun?','natur','Jacke an und trotzdem raus','buch','Ab in die Bibliothek',{natur:1}],
 ['Wo schläfst du?','luxus','Hotel mit Aussicht und Frühstück','zelt','Hauptsache sauber und günstig',{teuer:1.1}],
 ['Das Restaurant hat keine Preise in der Karte.','luxus','Setzen und genießen','markt','Weiter zum Imbiss',{teuer:1.1}],
@@ -248,42 +261,69 @@ const N=7,PAUSE=15;
 let vl={z:[],f:[]};try{const v=JSON.parse(localStorage.getItem('wohin-verlauf'));if(Array.isArray(v?.z)&&Array.isArray(v.f))vl=v}catch{}
 const vsave=()=>{try{localStorage.setItem('wohin-verlauf',JSON.stringify(vl))}catch{}};
 const merke=c=>{vl.z=[...vl.z.filter(x=>x!==c),c].slice(-PAUSE);vsave()};
-const frisch=()=>({a:[],duo:null,win:null,off:0,q:null,p:[...vl.z]});
-let st=frisch();
-// Nur in einer Jahreshälfte direkt ab BER
-const NUR={NCL:'S',TLL:'S',TOS:'W',RVN:'W'},saison=()=>{const m=+$('hin').value.slice(5,7);return m>=4&&m<=10?'S':'W'},offen=c=>!st.p?.includes(c.c)&&(!NUR[c.c]||NUR[c.c]===saison());
-const score=a=>{const s=C.map((c,i)=>({i,s:0})).filter(x=>offen(C[x.i]));for(const[q,v]of a)for(const k in Q[q][5])s.forEach(x=>x.s+=v*Q[q][5][k]*C[x.i].t[k]);return s.sort((x,y)=>y.s-x.s||x.i-y.i)};
-const alive=a=>score(a).slice(0,Math.max(2,Math.round(C.filter(offen).length*(1-a.length/N)**1.3)));
+let st={a:[],duo:null,win:null,off:0,q:null,p:[],r:null,n:7};
+// Reiserahmen aus den Feldern
+const tage=(a,b)=>Math.round((Date.UTC(...ymd(b))-Date.UTC(...ymd(a)))/864e5),ymd=s=>{const[y,m,d]=s.split('-').map(Number);return[y,m-1,d]};
+const rahmen=()=>({von:$('von').value,bis:$('bis').value,n:+$('naechte').value,pax:+$('pax').value,budget:Math.round(+$('budget').value)});
+// Klima je Stadt im ganzen Zeitraum: kühlster und wärmster Wert, dazwischen von Monatsmitte zu Monatsmitte interpoliert
+let kz={},monate=[];
+const wert=(L,d)=>{const x=d.getMonth()+(d.getDate()-15.5)/30.4,a=Math.floor(x),f=x-a;return L[(a+12)%12]*(1-f)+L[(a+13)%12]*f};
+function klima({von,bis}){const T=[],N=tage(von,bis);for(let i=0;i<=N;i+=Math.max(1,Math.min(5,N-i))){T.push(new Date(...ymd(von).slice(0,2),ymd(von)[2]+i));if(i===N)break}
+  monate=[...new Set(T.map(d=>d.getMonth()+1))];
+  for(const c of C){const[t,k,r]=KL[c.c],w=T.map(d=>wert(t,d)),h=T.map(d=>wert(k,d)),g=r?T.map(d=>wert(r,d)):null,mi=w.reduce((a,b)=>a+b)/w.length;
+    kz[c.c]={lo:Math.min(...w),hi:Math.max(...w),hell:Math.min(...h),nass:g?Math.min(...g):-1};c.t.warm=Math.max(-1,Math.min(1,(mi-14)/12))}}
+const nur=(...m)=>monate.every(x=>m.includes(x));
+const NORD=['EDI','NCL','CPH','OSL','TOS','RVN','KEF','TLL','RIX','VNO','ARN','HEL'],PALMEN=['LIS','SVQ','XRY','LPA','ROM','LCA','BCN','VLC','AGP','PMI','NCE','NAP','ATH'],STRAND=['LIS','OPO','LPA','LCA','BCN','VLC','AGP','PMI','NCE'];
+const WENN={sonnig:(k)=>k.lo>=20&&k.hell>=50,mild:k=>k.lo>=17,frisch:k=>k.hi<=14,kalt:k=>k.hi<=9,regen:k=>k.nass>=9,grillen:k=>k.lo>=22,
+  palme:(k,c)=>k.lo>=20&&k.hell>=50&&PALMEN.includes(c),strand:(k,c)=>k.lo>=20&&STRAND.includes(c),
+  nordnacht:(k,c)=>NORD.includes(c)&&nur(9,10,11,12,1,2,3),sterne:(k,c)=>!NORD.includes(c)||!monate.some(m=>m>4&&m<9)};
+const passt=(w,c)=>!w||WENN[w](kz[c.c],c.c);
+// Nur in einer Jahreshälfte direkt ab BER; zählt nur, wenn keine Preise geprüft werden konnten
+const NUR={NCL:[5,6,7,8,9],TLL:[5,6,7,8,9],TOS:[12,1,2,3],RVN:[12,1,2,3]};
+const drin=c=>st.r?.L?!!st.r.L[c.c]:!NUR[c.c]||nur(...NUR[c.c]);
+const offen=c=>drin(c)&&!st.p?.includes(c.c),feld=a=>C.filter(c=>offen(c)&&a.every(([q,v])=>!v||passt(Q[q][v>0?6:7],c)));
+const score=a=>{const F=new Set(feld(a)),s=C.map((c,i)=>({i,s:0})).filter(x=>F.has(C[x.i]));for(const[q,v]of a)for(const k in Q[q][5])s.forEach(x=>x.s+=v*Q[q][5][k]*C[x.i].t[k]);return s.sort((x,y)=>y.s-x.s||x.i-y.i)};
+const alive=a=>score(a).slice(0,Math.max(2,Math.round(C.filter(offen).length*Math.max(0,1-a.length/(st.n||1))**1.3)));
+const runden=n=>n<3?0:Math.min(N,Math.max(2,Math.round(1.3*Math.log2(n))));
 // Nächste Frage: zufällig aus den fünf, die das verbleibende Feld am stärksten teilen.
 // Kürzlich gestellte Fragen setzen aus, schon abgefragte Merkmale zählen weniger.
 const haupt=q=>Object.keys(q[5])[0];
-function nextQ(a){const f=alive(a),da=new Set(a.map(x=>haupt(Q[x[0]])));let L=Q.map((q,i)=>i).filter(i=>!a.some(x=>x[0]===i));const neu=L.filter(i=>!vl.f.includes(i));if(neu.length>=5)L=neu;
+function nextQ(a){const f=alive(a),da=new Set(a.map(x=>haupt(Q[x[0]])));const pool=feld(a),geht=w=>!w||pool.filter(c=>passt(w,c)).length>1;let L=Q.map((q,i)=>i).filter(i=>!a.some(x=>x[0]===i)&&geht(Q[i][6])&&geht(Q[i][7]));const neu=L.filter(i=>!vl.f.includes(i));if(neu.length>=5)L=neu;
   L=L.map(i=>{const q=Q[i],v=f.map(x=>Object.entries(q[5]).reduce((s,[k,w])=>s+w*C[x.i].t[k],0)),m=v.reduce((s,x)=>s+x,0)/v.length;return[i,v.reduce((s,x)=>s+(x-m)**2,0)/v.length*(da.has(haupt(q))?.35:1)]}).sort((x,y)=>y[1]-x[1]).slice(0,5);
   return L[Math.random()*L.length|0][0]}
 const frage=()=>{if(st.q==null||!Q[st.q]){st.q=nextQ(st.a);vl.f=[...vl.f.filter(x=>x!==st.q),st.q].slice(-35);vsave();save()}return st.q};
-const sceneOf=c=>{const m=Object.entries({sonne:c.t.warm,schnee:-c.t.warm,meer:c.t.meer,natur:c.t.natur,nacht:c.t.nacht,gross:c.t.gross,geheim:c.t.insider,neu:c.t.modern,alt:-c.t.modern,essen:c.t.essen});return m.sort((a,b)=>b[1]-a[1])};
+const sceneOf=c=>{const k=kz[c.c],m=Object.entries({sonne:WENN.palme(k,c.c)?c.t.warm:-9,schnee:k.hi<=3?1.1:-9,meer:c.t.meer,natur:c.t.natur,nacht:c.t.nacht,gross:c.t.gross,geheim:c.t.insider,neu:c.t.modern,alt:-c.t.modern,essen:c.t.essen});return m.sort((a,b)=>b[1]-a[1])};
 const pic=k=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>`;
-const ranked=()=>{const s=score(st.a);if(st.duo){const[w,x]=st.duo;return[w,x,...s.map(y=>y.i).filter(i=>i!==w&&i!==x)]}return s.map(x=>x.i)};
+const ranked=()=>{const s=score(st.a);if(st.duo){const[w,x]=st.duo;return[w,x,...s.map(y=>y.i).filter(i=>i!==w&&i!==x)].filter(i=>i===st.win||drin(C[i]))}return s.map(x=>x.i)};
 function draw(){
-  const done=st.win!=null;$('game').hidden=done;$('ziel').hidden=!done;
-  if(done){$('duel').replaceChildren();return ziel()}fotos();
-  const k=st.a.length,fin=k>=N,f=alive(st.a),live=new Set(f.map(x=>x.i));
-  $('step').textContent=fin?'Finale':`Frage ${k+1} von ${N+1}`;$('back').disabled=!k;$('ml').hidden=fin;$('skip').hidden=fin;
-  $('tafel').innerHTML=C.map((c,i)=>[c.n,live.has(i),c]).filter(x=>offen(x[2])).sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([n,v])=>`<li class="${v?'':'out'}">${fin&&v?'? ? ?':n}</li>`).join('');
+  const done=st.win!=null,da=!!st.r;$('start').hidden=da;$('game').hidden=done||!da;$('ziel').hidden=!done||!da;(done&&da?$('platz'):$('los')).prepend($('rahmen'));
+  if(!da){$('duel').replaceChildren();$('step').textContent='';return}klima(st.r);
+  if(done){$('duel').replaceChildren();return ziel()}
+  const k=st.a.length,f=alive(st.a),fin=k>=st.n||f.length<3,live=new Set(f.map(x=>x.i));
+  $('step').textContent=fin?'Finale':`Frage ${k+1} von ${st.n+1}`;$('back').disabled=!k;$('fixt').textContent=satz(st.r);$('skip').hidden=fin;
+  $('tafel').innerHTML=C.map((c,i)=>[c.n,live.has(i),c]).filter(x=>offen(x[2])).sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([n,v,c])=>`<li class="${v?'':'out'}">${fin&&v?'? ? ?':n+ab(c)}</li>`).join('');
   $('pause').hidden=fin||!st.p?.length;$('pt').textContent=st.p?.length===1?'1 zuletzt gefundene Stadt setzt aus.':`${st.p?.length} zuletzt gefundene Städte setzen aus.`;
-  $('rest').textContent=fin?'Zwei Städte sind noch übrig':`Noch ${f.length} Ziele im Rennen`;
+  $('rest').textContent=fin?'Zwei Städte sind noch übrig':k||!st.r.L?`Noch ${f.length} Ziele im Rennen`:`${f.length} Ziele passen zu Zeitraum und Budget`;
   if(fin){$('frage').textContent='Blind entschieden: Welche Stadt ist es?';const[a,b]=f.map(x=>x.i),pa=sceneOf(C[a])[0][0],pb=sceneOf(C[b]).find(x=>x[0]!==pa)[0];
-    $('duel').innerHTML=[[a,pa],[b,pb]].map(([i,s])=>`<button class="pick" data-c="${i}">${pic(s)}<span>${C[i].d}</span></button>`).join('')}
+    $('duel').innerHTML=[[a,pa],[b,pb]].map(([i,s])=>`<button class="pick" data-c="${i}">${pic(s)}<span>${text(C[i])}</span></button>`).join('')}
   else{const q=frage();$('frage').textContent=Q[q][0];$('duel').innerHTML=[1,3].map((j,n)=>`<button class="pick" data-q="${q}" data-v="${n?-1:1}">${pic(Q[q][j])}<span>${Q[q][j+1]}</span></button>`).join('')}
 }
 $('duel').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;
   if(b.dataset.c){const w=+b.dataset.c,x=alive(st.a).map(y=>y.i).find(i=>i!==w);st.duo=[w,x];st.win=w;st.off=0}else{st.a.push([+b.dataset.q,+b.dataset.v]);st.q=null}
   save();draw();scrollTo(0,0);if(st.win!=null){merke(C[st.win].c);$('stadt').focus({preventScroll:true});feuerwerk();preise()}};
+const ab=c=>{const x=st.r?.L?.[c.c];return x?` <small>ab ${eur(x.g)}${x.z?' mit Zug':''}</small>`:''};
+const satz=r=>`${kurz(r.von)} bis ${kurz(r.bis)} · ${naechte(r.n)} · ${r.pax} ${r.pax>1?'Personen':'Person'}${r.L?` · bis ${eur(r.budget)}`:' · Preise nicht geprüft'}`,naechte=n=>`${n} ${n>1?'Nächte':'Nacht'}`;
+// Beschreibungen, die nur zu einer Jahreszeit stimmen
+const text=c=>({TOS:nur(9,10,11,12,1,2,3)?'Polarlichter und Fjorde nördlich des Polarkreises.':nur(6,7)?'Mitternachtssonne, Fjorde und Berge nördlich des Polarkreises.':'Fjorde, Berge und Meer nördlich des Polarkreises.',RVN:nur(12,1,2,3)?c.d:'Wälder, Flüsse und Stille in Finnisch-Lappland.',LCA:nur(12,1,2)?c.d:'Palmenpromenade, Strand und Meze.'})[c.c]||c.d;
 $('back').onclick=()=>{st.q=st.a.pop()[0];save();draw()};
 $('skip').onclick=()=>{st.a.push([frage(),0]);st.q=null;save();draw()};
-$('neu').onclick=()=>{clearTimeout(warte);lauf++;if(!gueltig())$('hin').value=erster;mon();st=frisch();save();draw();scrollTo(0,0)};
+$('neu').onclick=$('aend').onclick=()=>{clearTimeout(warte);lauf++;st={...st,a:[],duo:null,win:null,off:0,q:null,r:null};meld('');save();draw();scrollTo(0,0)};
 $('alle').onclick=()=>{vl.z=[];st.p=[];vsave();save();draw()};
-$('next').onclick=()=>{clearTimeout(warte);if(!gueltig())$('hin').value=erster;weiter();preise();scrollTo(0,0)};
+// Wurden die Reisedaten am Ziel geändert, erst neu prüfen, welche Städte noch passen
+$('next').onclick=async()=>{clearTimeout(warte);const r=rahmen(),id=++lauf;if(fehler())return;
+  if(st.r.L&&['von','bis','n','pax','budget'].some(k=>st.r[k]!==r[k])){leer();$('status').textContent='Prüfe, welche Städte noch passen …';
+    try{const mcp=await dienst(),A=mcp&&await karte(mcp,r);if(id!==lauf)return;if(!mcp)return ohne('Live-Preise sind in dieser Ansicht nicht verfügbar.');const L=erlaubt(A,r);if(!Object.keys(L).some(k=>k!==C[st.win].c))return ohne('Für diese Reisedaten und dieses Budget passt keine andere Stadt.');st.r={...r,L}}catch(e){if(id===lauf)ohne(warum(e));return}}
+  weiter();preise();scrollTo(0,0)};
 // Feuerwerk über dem Ergebnis, rund drei Sekunden; aus bei reduzierter Bewegung
 let fw=0;
 function feuerwerk(n=8){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -296,35 +336,35 @@ function feuerwerk(n=8){if(matchMedia('(prefers-reduced-motion: reduce)').matche
     for(const p of T){if(p.l<=0)continue;p.l-=dt*p.s;p.vx*=1-1.9*dt;p.vy=p.vy*(1-1.9*dt)+150*dt;const a=p.x,b=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=Math.max(0,Math.min(1,p.l*1.6));x.strokeStyle=p.f;x.lineWidth=3.5;x.beginPath();x.moveTo(a-p.vx*.03,b-p.vy*.03);x.lineTo(p.x,p.y);x.stroke()}
     x.globalAlpha=1;if(t<n*230+500||T.some(p=>p.l>0))requestAnimationFrame(bild);else cv.hidden=true};
   requestAnimationFrame(bild)}
-function weiter(){const o=ranked();st.off=(st.off+1)%o.length;st.win=o[st.off];merke(C[st.win].c);save();draw();feuerwerk(3)}
+function weiter(){klima(st.r);const o=ranked();st.win=o[(o.indexOf(st.win)+1)%o.length];merke(C[st.win].c);save();draw();feuerwerk(3)}
 
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
-$('naechte').innerHTML=[1,2,3,4,5,6,7,10,14].map(n=>`<option>${n}</option>`).join('');$('naechte').value='3';
-$('pax').innerHTML=[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('');
-{const d=new Date();d.setDate(d.getDate()+28);d.setDate(d.getDate()+(5-d.getDay()+7)%7);$('hin').value=iso(d);$('hin').min=iso(new Date())}
-const erster=$('hin').value;
-{const n=new Date();$('monat').innerHTML=Array.from({length:11},(_,i)=>{const d=new Date(n.getFullYear(),n.getMonth()+i,1);return`<option value="${iso(d).slice(0,7)}">${d.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</option>`}).join('')}
-const mon=()=>{$('monat').value=$('hin').value.slice(0,7)};
-// Zweiter Freitag im Monat, frühestens morgen
-$('monat').onchange=()=>{const[y,m]=$('monat').value.split('-').map(Number),d=new Date(y,m-1,8);d.setDate(8+(12-d.getDay())%7);const t=new Date();t.setDate(t.getDate()+1);$('hin').value=iso(d<t?t:d);save();draw()};
-const reise=()=>({hin:$('hin').value,rueck:plus($('hin').value,+$('naechte').value),pax:+$('pax').value});
-function link(){const c=C[st.win],t=reise();$('google').href='https://www.google.com/travel/flights?hl=de&curr=EUR&q='+encodeURIComponent(`Flights from BER to ${c.c} on ${t.hin} through ${t.rueck} nonstop`)}
-// Fotos der Stadt; lädt keins davon, bleibt die Zeichnung stehen
-let gezeigt=null;
-function fotos(c){const k=c?.c;if(gezeigt===k)return;gezeigt=k;const L=BILD[k]||[],u=$('fotos'),hero=document.querySelector('.hero svg'),auf=()=>{const da=u.children.length>0;u.hidden=!da;$('nachweis').hidden=!da;hero.style.display=da?'none':''};
-  u.replaceChildren(...L.map(([t,,,,,pos=50],i)=>{const li=document.createElement('li'),m=new Image(),p=document.createElement('p');m.style.objectPosition=pos+'% 50%';m.alt=`${t}, ${c.n}`;p.textContent=t;m.onerror=()=>{li.remove();auf()};m.src=`bilder/${k}-${i+1}.webp`;li.append(m,p);return li}));
-  $('quellen').replaceChildren(...L.flatMap(([t,wer,liz,url,lurl])=>{const a=document.createElement('a'),b=document.createElement('a');a.href=url;a.textContent=t;b.textContent=liz;if(lurl)b.href=lurl;a.target=b.target='_blank';a.rel=b.rel='noopener';return[a,`: ${wer}, `,b,', zugeschnitten',document.createElement('br')]}));auf()}
-function ziel(){const c=C[st.win];fotos(c);$('step').textContent='Dein Ziel';$('stadt').textContent=`${c.n}, du bist dran`;$('warum').textContent=c.d;$('bild').innerHTML=S[sceneOf(c)[0][0]]();
-  $('direkt').textContent=`Direktflüge ab BER am 27.12.2026 geprüft${NUR[c.c]?NUR[c.c]==='W'?', nur im Winter gefunden':', nur im Sommer gefunden':''}. Günstigste Airlines dabei: ${AIR[c.c].join(', ')}.`;link()}
+const NN=[1,2,3,4,5,6,7,8,9,10,12,14,21];
+$('naechte').innerHTML=NN.map(n=>`<option>${n}</option>`).join('');$('naechte').value='3';
+$('pax').innerHTML=[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('');$('budget').value='250';
+{const d=new Date();d.setDate(d.getDate()+28);d.setDate(d.getDate()+(5-d.getDay()+7)%7);$('von').value=iso(d);$('bis').value=plus(iso(d),9)}
+// Rückreise und Nächte an den Hinflug anpassen, dann prüfen; liefert den Fehlertext oder ''
+const istTag=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+function passe(e){const v=$('von'),b=$('bis');v.min=iso(new Date());if(istTag(v.value)){b.min=plus(v.value,1);if(e?.target===v&&istTag(b.value)&&b.value<=v.value)b.value=plus(v.value,Math.max(7,+$('naechte').value))}
+  if(istTag(v.value)&&istTag(b.value)&&e?.target!==$('naechte')){const d=tage(v.value,b.value);if(d>0&&+$('naechte').value>d)$('naechte').value=NN.filter(n=>n<=d).at(-1)}}
+function fehler(){const r=rahmen();if(!istTag(r.von)||r.von<iso(new Date()))return'Bitte wähle einen Hinflug ab heute.';if(!istTag(r.bis)||r.bis<=r.von)return'Die Rückreise muss nach dem Hinflug liegen.';const d=tage(r.von,r.bis);
+  if(d>92)return'Bitte wähle höchstens drei Monate.';if(r.n>d)return`In diesen Zeitraum passen höchstens ${naechte(d)}.`;if(!(r.budget>=20))return'Bitte gib ein Budget ab 20 € an.';return''}
+const meld=(t,mehr,ohne)=>{$('meld').textContent=t;$('mehr').hidden=!mehr;if(mehr){$('mehr').textContent=mehr.t;$('mehr').onclick=mehr.f}$('ohnep').hidden=!ohne};
+passe();
+function link(f){const c=C[st.win],r=rahmen(),t=f?{hin:f[1].slice(0,10),rueck:f[2].slice(0,10)}:{hin:r.von,rueck:plus(r.von,r.n)};$('google').href='https://www.google.com/travel/flights?hl=de&curr=EUR&q='+encodeURIComponent(`Flights from BER to ${c.c} on ${t.hin} through ${t.rueck} nonstop`)}
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function wetter(c){const k=kz[c.c],a=Math.round(k.lo),b=Math.round(k.hi),m=[...monate],r=KL[c.c][2],g=r?m.map(x=>r[x-1]):0,j=(L,e)=>{const x=Math.min(...L),y=Math.max(...L);return x===y?`${x}${e}`:`${x} bis ${y}${e}`};
+  return`In deinem Zeitraum (${m.length>1?MON[m[0]-1]+' bis '+MON[m.at(-1)-1]:MON[m[0]-1]}) sind dort tagsüber im Mittel ${a===b?a:`${a} bis ${b}`} °C üblich${g?Math.max(...g)<2?', Regen ist selten':`, mit etwa ${j(g,'')} Regentagen im Monat`:''}.`}
+function ziel(){const c=C[st.win];$('step').textContent='Dein Ziel';$('stadt').textContent=`${c.n}, du bist dran`;$('warum').textContent=text(c);$('bild').innerHTML=S[sceneOf(c)[0][0]]();$('direkt').textContent=wetter(c);$('next').hidden=C.filter(drin).length<2;link()}
 // Jede Änderung der Reisedaten lädt die Flüge neu; alte Preise verschwinden sofort
 let warte=0;
-const gueltig=()=>/^\d{4}-\d\d-\d\d$/.test($('hin').value)&&$('hin').value>=iso(new Date());
-function neuladen(ms){clearTimeout(warte);lauf++;$('fl').replaceChildren();$('weit').hidden=true;
-  if(!gueltig()){$('status').textContent='Bitte wähle einen Hinflug ab heute.';return}
-  link();save();$('status').textContent=`Suche Direktflüge nach ${C[st.win].n} …`;warte=setTimeout(()=>{if(st.win!=null)preise()},ms)}
+const leer=()=>{$('fl').replaceChildren();$('weit').hidden=$('bahn').hidden=true};
+function neuladen(ms){clearTimeout(warte);lauf++;leer();const f=fehler();if(f){$('status').textContent=f;return}
+  klima(rahmen());ziel();save();$('status').textContent=`Suche Direktflüge nach ${C[st.win].n} …`;warte=setTimeout(()=>{if(st.win!=null&&st.r)preise()},ms)}
 $('weit').onclick=()=>preise(true);
-$('form').onsubmit=e=>{e.preventDefault();neuladen(0)};$('form').onchange=()=>neuladen(600);
+$('form').onsubmit=e=>{e.preventDefault();neuladen(0)};$('form').onchange=e=>{passe(e);neuladen(600)};
+$('los').onchange=e=>{passe(e);save()};$('los').onsubmit=e=>{e.preventDefault();pruefe()};$('ohnep').onclick=()=>beginne({...rahmen(),L:null});
 
 // Als eigene Webseite fragt die App Kiwi.com direkt, in Claude über den Kiwi.com-Connector
 const web=!self.claude&&/^http/.test(location.protocol);
@@ -336,45 +376,69 @@ if(web){$('info').hidden=false;$('tipp').hidden=!/iPhone|iPad/.test(navigator.us
   navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const zeit=t=>{const[d,z='']=t.split('T'),[y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+', '+z.slice(0,5)};
-function zeige(L){$('fl').replaceChildren(...L.map(([preis,hin,rueck,ap,a1,a2,url])=>{const li=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b');
+function zeige(L,wo='fl'){$(wo).replaceChildren(...L.map(([preis,hin,rueck,ap,a1,a2,url])=>{const li=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b');
   t.append(`Hin ${zeit(hin)} · ${a1}`,document.createElement('br'),`Zurück ${zeit(rueck)} · ${a2}`,document.createElement('br'),`BER – ${ap}, direkt`);b.textContent=eur(preis);li.append(t,b);
   if(/^https:\/\//.test(url||'')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Zum Angebot';li.append(a)}return li}))}
 // Ohne Live-Antwort zeigt die App bewusst keine Flüge: gespeicherte passen nie sicher zu den Reisedaten
-function ohne(grund){$('fl').replaceChildren();$('status').textContent=`${grund} Mit „Bei Google Flüge ansehen“ siehst du die Flüge für deine Daten.`}
+function ohne(grund){leer();$('status').textContent=`${grund} Mit „Bei Google Flüge ansehen“ siehst du die Flüge für deine Daten.`}
 const kurz=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('de-DE',{day:'numeric',month:'long'})};
 const tag=s=>s.split('-').reverse().join('/');
-async function suche(mcp,c,von,bis,t){
-  const r=await mcp.callTool('Kiwi.com','search-flight',{flyFrom:'BER',flyTo:c.c,departureDate:tag(von),departureDateTo:tag(bis),nights_in_dst_from:t.n,nights_in_dst_to:t.n,adults:t.pax,max_sector_stopovers:0,currency:'EUR',locale:'de'});
+const dst=k=>HAFEN[k]||k;
+// Eine Anfrage an Kiwi.com; je=true liefert nur das günstigste Angebot pro Stadt. Nur Flüge, die wirklich in den Zeitraum passen
+async function suche(mcp,ziele,von,bis,t,je){
+  const a={flyFrom:'BER',flyTo:ziele,departureDate:tag(von),departureDateTo:tag(plus(bis,-t.n)),nights_in_dst_from:t.n,nights_in_dst_to:t.n,adults:t.pax,max_sector_stopovers:0,currency:'EUR',locale:'de'};if(je)a.one_for_city=true;
+  let r;try{r=await mcp.callTool('Kiwi.com','search-flight',a)}catch(e){if(!e?.retryable)throw e;await new Promise(z=>setTimeout(z,Math.min(e.retryAfterMs??1500,15000)+Math.random()*500));r=await mcp.callTool('Kiwi.com','search-flight',a)}
   let d=r.payload??r.structuredContent;if(typeof d==='string')d=JSON.parse(d);if(!Array.isArray(d?.itineraries))throw{code:'format'};
-  return d.itineraries.filter(i=>i.outbound?.stops===0&&i.inbound?.stops===0&&typeof i.price==='number').sort((a,b)=>a.price-b.price).map(i=>[i.price,i.outbound.departureTime,i.inbound.departureTime,i.outbound.route.at(-1),i.outbound.segments[0].carrierName,i.inbound.segments[0].carrierName,i.bookingUrl])}
+  return d.itineraries.filter(i=>i.outbound?.stops===0&&i.inbound?.stops===0&&typeof i.price==='number').sort((a,b)=>a.price-b.price).map(i=>[i.price,i.outbound.departureTime,i.inbound.departureTime,i.outbound.route.at(-1),i.outbound.segments[0].carrierName,i.inbound.segments[0].carrierName,i.bookingUrl])
+    .filter(x=>{const h=x[1].slice(0,10),z=x[2].slice(0,10);return h>=von&&z<=bis&&z>=plus(h,t.n)&&z<=plus(h,t.n+1)})}
+const dienst=()=>web?direkt:Promise.race([self.claude?.use?.('mcp')??null,new Promise(r=>setTimeout(r,12000,null))]);
+const warum=e=>{const k=e?.code||e?.name||'unbekannt';console.warn('Kiwi',k,e?.message);return navigator.onLine===false?'Du bist gerade offline.':GRUND[k]||`Die Live-Suche hat nicht geklappt (${k}).`};
+// Alle Städte und Ausweichflughäfen auf einmal: günstigster Gesamtpreis je Stadt, direkt oder mit Zug
+async function karte(mcp,r){const alle=[...new Set([...C.map(c=>c.c),...Object.values(ZUG).flat().map(z=>z[0])])],G=[],P={};for(let i=0;i<alle.length;i+=12)G.push(alle.slice(i,i+12));
+  for(const x of(await Promise.all(G.map(g=>suche(mcp,g.join(','),r.von,r.bis,r,true)))).flat()){const k=dst(x[3]);if(!(P[k]<=x[0]))P[k]=x[0]}
+  return C.map(c=>{const d=P[c.c]??1/0,z=Math.min(...(ZUG[c.c]||[]).map(z=>(P[z[0]]??1/0)+2*z[5]*r.pax)),mit=z<=d-10*r.pax;return[c.c,mit?z:d,mit]}).filter(x=>x[1]<1/0).sort((a,b)=>a[1]-b[1])}
+const erlaubt=(A,r)=>Object.fromEntries(A.filter(x=>x[1]<=r.budget).map(([k,g,z])=>[k,{g:Math.round(g),z}]));
+async function pruefe(){
+  const f=fehler();if(f)return meld(f);const id=++lauf,r=rahmen();save();$('pruef').disabled=true;meld('Prüfe 40 Städte ab Berlin …');
+  try{const mcp=await dienst();if(id!==lauf)return;if(!mcp)return meld('Live-Preise sind in dieser Ansicht nicht verfügbar. Dein Budget lässt sich deshalb nicht prüfen.',null,true);
+    const A=await karte(mcp,r);if(id!==lauf)return;const L=erlaubt(A,r);
+    if(!A.length)return meld('In diesem Zeitraum gibt es für diese Zahl von Nächten keinen passenden Direktflug. Ein größerer Zeitraum hilft am meisten.');
+    if(!Object.keys(L).length){const b=Math.ceil(A[Math.min(4,A.length-1)][1]/10)*10,n=A.filter(x=>x[1]<=b).length;
+      return meld(`Mit ${eur(r.budget)} ist in diesem Zeitraum keine Stadt erreichbar. Am günstigsten ist ${C.find(c=>c.c===A[0][0]).n} ab ${eur(A[0][1])}.`,{t:`Budget auf ${eur(b)} setzen (${n} ${n>1?'Städte':'Stadt'})`,f:()=>{$('budget').value=b;pruefe()}})}
+    beginne({...r,L})
+  }catch(e){if(id===lauf)meld(warum(e)+' Dein Budget lässt sich deshalb nicht prüfen.',null,true)}finally{$('pruef').disabled=false}}
+function beginne(r){const f=fehler();if(f)return meld(f);meld('');st={a:[],duo:null,win:null,off:0,q:null,p:[],r,n:7};klima(r);
+  // Zuletzt gefundene Städte setzen aus, solange genug andere übrig bleiben
+  const da=C.filter(drin).map(c=>c.c),platz=da.length-Math.max(4,Math.ceil(da.length*.6));st.p=platz>0?vl.z.filter(k=>da.includes(k)).slice(-platz):[];
+  const m=C.filter(offen).length;st.n=runden(m);if(m===1)st.win=C.findIndex(offen);save();draw();scrollTo(0,0);if(m===1){merke(C[st.win].c);feuerwerk();preise()}}
 let lauf=0;
-const GRUND={server_not_connected:'Für Live-Preise in Claude musst du den Connector „Kiwi.com“ in deinen Claude-Einstellungen verbinden.',needs_reauth:'Verbinde den Connector „Kiwi.com“ in deinen Claude-Einstellungen neu.',selection_required:'In deinen Claude-Einstellungen gibt es mehrere Connectors namens „Kiwi.com“. Wähle dort einen aus.',response_too_large:'Die Antwort von Kiwi.com war zu groß. Wähle weniger Flexibilität.',rate_limited:'Das waren viele Anfragen kurz hintereinander. Warte einen Moment und tippe auf „Neu laden“.',server_unavailable:'Kiwi.com antwortet gerade nicht.',tool_error:'Kiwi.com konnte diese Suche nicht ausführen.'};
-for(const k of['consent_required','approval_required','not_in_manifest','not_granted'])GRUND[k]='Der Zugriff auf Kiwi.com ist für diese App nicht erlaubt. Tippe auf „Neu laden“ und stimme zu.';
+const GRUND={server_not_connected:'Für Live-Preise in Claude musst du den Connector „Kiwi.com“ in deinen Claude-Einstellungen verbinden.',needs_reauth:'Verbinde den Connector „Kiwi.com“ in deinen Claude-Einstellungen neu.',selection_required:'In deinen Claude-Einstellungen gibt es mehrere Connectors namens „Kiwi.com“. Wähle dort einen aus.',response_too_large:'Die Antwort von Kiwi.com war zu groß. Wähle einen kürzeren Zeitraum.',rate_limited:'Das waren viele Anfragen kurz hintereinander. Warte einen Moment und versuch es noch einmal.',server_unavailable:'Kiwi.com antwortet gerade nicht.',tool_error:'Kiwi.com konnte diese Suche nicht ausführen.'};
+for(const k of['consent_required','approval_required','not_in_manifest','not_granted'])GRUND[k]='Der Zugriff auf Kiwi.com ist für diese App nicht erlaubt. Versuch es noch einmal und stimme zu.';
 for(const k of['blocked_by_policy','held_export','capability_disabled','capability_removed'])GRUND[k]='Live-Preise sind in dieser Ansicht nicht verfügbar.';
 GRUND.server_not_found=GRUND.server_not_connected;
 async function preise(weit){
-  const id=++lauf,c=C[st.win],t={...reise(),n:+$('naechte').value},f=weit?30:+$('flex').value,heute=iso(new Date());$('fl').replaceChildren();$('weit').hidden=true;$('status').textContent=`Suche Direktflüge nach ${c.n} …`;
+  const id=++lauf,c=C[st.win],t=rahmen(),heute=iso(new Date());leer();$('fh').textContent='Die drei günstigsten Direktflüge';$('status').textContent=`Suche Direktflüge nach ${c.n} …`;
   try{
-    const mcp=web?direkt:await Promise.race([self.claude?.use?.('mcp')??null,new Promise(r=>setTimeout(r,12000,null))]);
-    if(id!==lauf)return;if(!mcp)return ohne('Live-Preise sind in dieser Ansicht nicht verfügbar.');
-    const v0=plus(t.hin,-f),von=v0<heute?heute:v0,bis=plus(t.hin,f);let L;
-    try{L=await suche(mcp,c,von,bis,t)}catch(e){if(!e?.retryable||id!==lauf)throw e;await new Promise(r=>setTimeout(r,Math.min(e.retryAfterMs??1500,15000)+Math.random()*500));if(id!==lauf)return;L=await suche(mcp,c,von,bis,t)}
-    if(id!==lauf)return;
-    // Sicherheitsnetz: nur Flüge, die wirklich zu den gewählten Daten passen
-    L=L.filter(x=>{const h=x[1].slice(0,10);return h>=von&&h<=bis&&x[2].slice(0,10)>=plus(h,t.n)&&x[2].slice(0,10)<=plus(h,t.n+1)}).slice(0,3);
-    const raum=von===bis?`am ${kurz(von)}`:`zwischen ${kurz(von)} und ${kurz(bis)}`,nn=`${t.n} ${t.n>1?'Nächte':'Nacht'}`;
-    if(!L.length){$('status').textContent=`Kein Direktflug nach ${c.n} für ${nn} mit Hinflug ${raum}.`;$('weit').hidden=!!weit;return}
-    zeige(L);$('status').textContent=`Live von Kiwi.com: Hinflug ${raum}, ${nn}, Gesamtpreis für ${t.pax} ${t.pax>1?'Personen':'Person'}. Stand ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr. Größeres Gepäck kostet oft extra.`
-  }catch(e){if(id!==lauf)return;const k=e?.code||e?.name||'unbekannt';console.warn('Kiwi',k,e?.message);
-    ohne(navigator.onLine===false?'Du bist gerade offline.':GRUND[k]||`Die Live-Suche hat nicht geklappt (${k}). Tippe auf „Neu laden“.`)}}
+    const mcp=await dienst();if(id!==lauf)return;if(!mcp)return ohne('Live-Preise sind in dieser Ansicht nicht verfügbar.');
+    const v0=weit?plus(t.von,-30):t.von,von=v0<heute?heute:v0,bis=weit?plus(t.bis,30):t.bis,Z=ZUG[c.c]||[];
+    const[L0,U]=await Promise.all([suche(mcp,c.c,von,bis,t),Z.length?suche(mcp,Z.map(z=>z[0]).join(','),von,bis,t,true).catch(()=>[]):[]]);if(id!==lauf)return;
+    const L=L0.filter(x=>dst(x[3])===c.c).slice(0,3),raum=`zwischen ${kurz(von)} und ${kurz(bis)}`,wer=`${t.pax} ${t.pax>1?'Personen':'Person'}`,uhr=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    // Ausweichflughafen nur nennen, wenn er samt Zug spürbar günstiger ist oder kein Direktflug passt
+    const b=U.map(x=>{const z=Z.find(z=>z[0]===dst(x[3]));return z&&{x,z,g:x[0]+2*z[5]*t.pax}}).filter(Boolean).sort((p,q)=>p.g-q.g)[0];
+    if(b&&(!L.length||b.g<=L[0][0]-10*t.pax)){const[,ort,s1,s2,min,p]=b.z;zeige([b.x],'bl');$('bahn').hidden=false;$('bahn').firstChild.textContent=L.length?'Günstiger mit dem Zug':'Erreichbar mit dem Zug';
+      $('bt').textContent=`Flieg nach ${ort} und nimm den direkten Zug von ${s1} nach ${s2}, schnellste Fahrt rund ${min} Minuten. Mit etwa ${eur(p)} pro Person und Strecke für den Zug kostet das zusammen ungefähr ${eur(b.g)}${L.length?` statt ${eur(L[0][0])}`:''}. ${b.z[0]==='BHX'?'Der Bahnhof liegt am Flughafen.':'Der Weg vom Flughafen zum Bahnhof kommt noch dazu.'} Prüfe Fahrplan und Zugpreis vor dem Buchen.`}
+    if(!L.length){$('status').textContent=`Kein Direktflug nach ${c.n} für ${naechte(t.n)} ${raum}.`;$('weit').hidden=!!weit;return}
+    zeige(L);link(L[0]);const min=Math.min(L[0][0],b?.g??1/0);
+    $('status').textContent=`${min>t.budget?`Das liegt über deinem Budget von ${eur(t.budget)}. `:''}Live von Kiwi.com: ${naechte(t.n)} ${raum}, Gesamtpreis für ${wer}. Stand ${uhr} Uhr. Größeres Gepäck kostet oft extra.`
+  }catch(e){if(id===lauf)ohne(warum(e))}}
 
-function snap(){return{st,f:[$('hin').value,$('naechte').value,$('pax').value,$('flex').value]}}
-function save(){try{localStorage.setItem('wohin1',JSON.stringify(snap()))}catch{}h?.snapshot(snap)}
+function snap(){return{st,f:['von','bis','naechte','pax','budget'].map(i=>$(i).value)}}
+function save(){try{localStorage.setItem('wohin2',JSON.stringify(snap()))}catch{}h?.snapshot(snap)}
 const h=self.claude?.hot;
-function start(d){try{if(!d?.st)d=JSON.parse(localStorage.getItem('wohin1'))}catch{}
-  if(d?.st&&Array.isArray(d.st.a)){st=d.st;if(d.f?.[0]>=iso(new Date())){[$('hin').value,$('naechte').value,$('pax').value]=d.f;if(d.f[3])$('flex').value=d.f[3]}}
-  mon();
-  draw();if(st.win!=null)preise()}
+function start(d){try{localStorage.removeItem('wohin1');if(!Array.isArray(d?.f)||d.f.length!==5)d=JSON.parse(localStorage.getItem('wohin2'))}catch{}
+  // Abgelaufene Reisedaten verwerfen
+  if(d?.f?.length===5&&d.f[0]>=iso(new Date())){['von','bis','naechte','pax','budget'].forEach((k,i)=>$(k).value=d.f[i]);passe();if(d.st&&Array.isArray(d.st.a)&&!fehler())st=d.st}
+  draw();if(st.r&&st.win!=null)preise()}
 h?.snapshot(snap);h?.ready?h.ready(start):start(h?.data);
 }
 </script></body></html>
