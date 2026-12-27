@@ -1,0 +1,17 @@
+{
+  "name": "Wohin ab Berlin",
+  "short_name": "Wohin",
+  "description": "Entweder-oder-Spiel für dein nächstes Reiseziel mit Direktflug ab Berlin",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd02b",
+  "theme_color": "#ffd02b",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
