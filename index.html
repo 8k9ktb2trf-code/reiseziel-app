@@ -37,12 +37,11 @@ h1:focus{outline:0}
 .hero{border-radius:18px;overflow:hidden;background:var(--card)}
 .hero svg{display:block;width:100%;height:clamp(200px,38vh,340px)}
 .hero div{padding:18px 22px}
-#fotos{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template:repeat(2,minmax(0,210px))/2fr 1fr;gap:12px}
-#fotos li{position:relative;border-radius:18px;overflow:hidden;background:var(--card)}#fotos li:first-child{grid-row:span 2}
+#fotos{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:12px}
+#fotos li{position:relative;flex:1 1 0;height:clamp(210px,38vw,360px);border-radius:18px;overflow:hidden;background:var(--card)}
 #fotos img{display:block;width:100%;height:100%;object-fit:cover}
 #fotos p{position:absolute;inset:auto 0 0;margin:0;padding:34px 14px 10px;color:#fff;background:linear-gradient(#0000,#000c);font-weight:800;line-height:1.25;max-width:none}
 #nachweis{margin-top:22px}#nachweis summary{cursor:pointer;min-height:44px;font-weight:600;align-content:center}#nachweis a{color:inherit}
-@media(max-width:620px){#fotos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw);scroll-padding-inline:max(16px,4vw);scrollbar-width:none}#fotos li{flex:0 0 86%;height:250px;scroll-snap-align:start}}
 #feuer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 .auf h1{animation:rein .6s cubic-bezier(.2,1.5,.4,1) both}.auf .hero,.auf #fotos{animation:hoch .6s .15s ease-out both}
 @keyframes rein{from{transform:scale(.6);opacity:0}}@keyframes hoch{from{transform:translateY(40px);opacity:0}}
@@ -59,9 +58,9 @@ small{font-size:14px}[hidden]{display:none!important}
 <div id="game"><h1 id="frage"></h1><div class="duel" id="duel"></div>
 <div class="row"><button class="btn" id="back">Zurück</button><button class="btn" id="skip">Egal, beides</button><label id="ml">Reisemonat<select id="monat"></select></label></div>
 <section><h2 id="rest"></h2><ul id="tafel"></ul><p id="pause" hidden><span id="pt"></span> <button class="btn" id="alle">Wieder mitspielen lassen</button></p></section></div>
-<div id="ziel" hidden><h1 id="stadt" tabindex="-1"></h1><ul id="fotos" tabindex="0" aria-label="Eindrücke" hidden></ul><div class="hero"><svg id="bild" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><p id="warum"></p><p id="direkt"></p></div></div>
+<div id="ziel" hidden><h1 id="stadt" tabindex="-1"></h1><ul id="fotos" aria-label="Eindrücke" hidden></ul><div class="hero"><svg id="bild" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><p id="warum"></p><p id="direkt"></p></div></div>
 <section><h2>Die drei günstigsten Direktflüge</h2>
-<form class="row" id="form"><label>Hinflug<input type="date" id="hin" required></label><label>Nächte<select id="naechte"></select></label><label>Reisende<select id="pax"></select></label><label>Flexibel<select id="flex"><option value="0">genau</option><option value="1">± 1 Tag</option><option value="3" selected>± 3 Tage</option><option value="7">± 7 Tage</option></select></label><button class="btn go">Preise suchen</button></form>
+<form class="row" id="form"><label>Hinflug<input type="date" id="hin" required></label><label>Nächte<select id="naechte"></select></label><label>Reisende<select id="pax"></select></label><label>Flexibel<select id="flex"><option value="0">genau</option><option value="1">± 1 Tag</option><option value="3" selected>± 3 Tage</option><option value="7">± 7 Tage</option></select></label><button class="btn go">Neu laden</button></form>
 <p id="status" role="status"></p><ul id="fl"></ul></section>
 <div class="row"><a class="btn" id="google" target="_blank" rel="noopener">Bei Google Flüge ansehen</a><button class="btn" id="next">Nächstbeste Stadt</button><button class="btn" id="neu">Neu spielen</button></div></div>
 <details id="nachweis" hidden><summary>Bildnachweis</summary><small id="quellen"></small></details>
@@ -292,9 +291,9 @@ $('duel').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;
   save();draw();scrollTo(0,0);if(st.win!=null){merke(C[st.win].c);$('stadt').focus({preventScroll:true});feuerwerk();preise()}};
 $('back').onclick=()=>{st.q=st.a.pop()[0];save();draw()};
 $('skip').onclick=()=>{st.a.push([frage(),0]);st.q=null;save();draw()};
-$('neu').onclick=()=>{lauf++;mon();st=frisch();save();draw();scrollTo(0,0)};
+$('neu').onclick=()=>{clearTimeout(warte);lauf++;if(!gueltig())$('hin').value=erster;mon();st=frisch();save();draw();scrollTo(0,0)};
 $('alle').onclick=()=>{vl.z=[];st.p=[];vsave();save();draw()};
-$('next').onclick=()=>{weiter();preise();scrollTo(0,0)};
+$('next').onclick=()=>{clearTimeout(warte);if(!gueltig())$('hin').value=erster;weiter();preise();scrollTo(0,0)};
 // Feuerwerk über dem Ergebnis, rund drei Sekunden; aus bei reduzierter Bewegung
 let fw=0;
 function feuerwerk(n=8){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -314,6 +313,7 @@ const plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m
 $('naechte').innerHTML=[1,2,3,4,5,6,7,10,14].map(n=>`<option>${n}</option>`).join('');$('naechte').value='3';
 $('pax').innerHTML=[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('');
 {const d=new Date();d.setDate(d.getDate()+28);d.setDate(d.getDate()+(5-d.getDay()+7)%7);$('hin').value=iso(d);$('hin').min=iso(new Date())}
+const erster=$('hin').value;
 {const n=new Date();$('monat').innerHTML=Array.from({length:11},(_,i)=>{const d=new Date(n.getFullYear(),n.getMonth()+i,1);return`<option value="${iso(d).slice(0,7)}">${d.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</option>`}).join('')}
 const mon=()=>{$('monat').value=$('hin').value.slice(0,7)};
 // Zweiter Freitag im Monat, frühestens morgen
@@ -323,11 +323,17 @@ function link(){const c=C[st.win],t=reise();$('google').href='https://www.google
 // Fotos der Stadt; lädt keins davon, bleibt die Zeichnung stehen
 let gezeigt=null;
 function fotos(c){const k=c?.c;if(gezeigt===k)return;gezeigt=k;const L=BILD[k]||[],u=$('fotos'),hero=document.querySelector('.hero svg'),auf=()=>{const da=u.children.length>0;u.hidden=!da;$('nachweis').hidden=!da;hero.style.display=da?'none':''};
-  u.replaceChildren(...L.map(([t],i)=>{const li=document.createElement('li'),m=new Image(),p=document.createElement('p');m.alt=`${t}, ${c.n}`;p.textContent=t;m.onerror=()=>{li.remove();auf()};m.src=`bilder/${k}-${i+1}.jpg`;li.append(m,p);return li}));u.scrollLeft=0;
+  u.replaceChildren(...L.map(([t],i)=>{const li=document.createElement('li'),m=new Image(),p=document.createElement('p');m.alt=`${t}, ${c.n}`;p.textContent=t;m.onerror=()=>{li.remove();auf()};m.src=`bilder/${k}-${i+1}.webp`;li.append(m,p);return li}));
   $('quellen').replaceChildren(...L.flatMap(([t,wer,liz,url,lurl])=>{const a=document.createElement('a'),b=document.createElement('a');a.href=url;a.textContent=t;b.textContent=liz;if(lurl)b.href=lurl;a.target=b.target='_blank';a.rel=b.rel='noopener';return[a,`: ${wer}, `,b,', zugeschnitten',document.createElement('br')]}));auf()}
 function ziel(){const c=C[st.win];fotos(c);$('step').textContent='Dein Ziel';$('stadt').textContent=`${c.n}, du bist dran`;$('warum').textContent=c.d;$('bild').innerHTML=S[sceneOf(c)[0][0]]();
   $('direkt').textContent=`Direktflüge ab BER am 27.12.2026 geprüft${NUR[c.c]?NUR[c.c]==='W'?', nur im Winter gefunden':', nur im Sommer gefunden':''}. Günstigste Airlines dabei: ${[...new Set(ALT[c.c].flat().flatMap(x=>[x[4],x[5]]))].join(', ')}.`;link()}
-$('form').onsubmit=e=>{e.preventDefault();link();preise()};$('form').onchange=()=>{link();save()};
+// Jede Änderung der Reisedaten lädt die Flüge neu; alte Preise verschwinden sofort
+let warte=0;
+const gueltig=()=>/^\d{4}-\d\d-\d\d$/.test($('hin').value)&&$('hin').value>=iso(new Date());
+function neuladen(ms){clearTimeout(warte);lauf++;$('fl').replaceChildren();
+  if(!gueltig()){$('status').textContent='Bitte wähle einen Hinflug ab heute.';return}
+  link();save();$('status').textContent=`Suche Direktflüge nach ${C[st.win].n} …`;warte=setTimeout(()=>{if(st.win!=null)preise()},ms)}
+$('form').onsubmit=e=>{e.preventDefault();neuladen(0)};$('form').onchange=()=>neuladen(600);
 
 // Als eigene Webseite fragt die App Kiwi.com direkt, in Claude über den Kiwi.com-Connector
 const web=!self.claude&&/^http/.test(location.protocol);
@@ -361,14 +367,14 @@ async function preise(){
     if(!L.length){$('status').textContent=`Rund um diesen Termin gibt es keinen Direktflug nach ${c.n}. Nimm einen anderen Termin oder die nächstbeste Stadt.`;return}
     zeige(L);$('status').textContent=`${weit?'In deinem Zeitraum fliegt niemand direkt. Das sind die günstigsten Termine bis 30 Tage davor oder danach.':'Live von Kiwi.com.'} Hin und zurück, Gesamtpreis für ${t.pax} ${t.pax>1?'Personen':'Person'}, ${t.n} ${t.n>1?'Nächte':'Nacht'}. Stand ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr. Größeres Gepäck kostet oft extra.`
   }catch(e){if(id!==lauf)return;console.warn('Kiwi',e?.code);
-    gemerkt({server_not_connected:'Für Live-Preise fehlt noch der Kiwi.com-Connector in deinen Claude-Einstellungen.',needs_reauth:'Verbinde den Kiwi.com-Connector in deinen Claude-Einstellungen neu.',consent_required:'Der Zugriff auf Kiwi.com ist noch nicht erlaubt. Tippe auf „Preise suchen“ und stimme zu.',not_granted:'Der Zugriff auf Kiwi.com wurde nicht erlaubt.'}[e?.code]||(navigator.onLine===false?'Du bist gerade offline.':'Kiwi.com antwortet gerade nicht.'))}}
+    gemerkt({server_not_connected:'Für Live-Preise fehlt noch der Kiwi.com-Connector in deinen Claude-Einstellungen.',needs_reauth:'Verbinde den Kiwi.com-Connector in deinen Claude-Einstellungen neu.',consent_required:'Der Zugriff auf Kiwi.com ist noch nicht erlaubt. Tippe auf „Neu laden“ und stimme zu.',not_granted:'Der Zugriff auf Kiwi.com wurde nicht erlaubt.'}[e?.code]||(navigator.onLine===false?'Du bist gerade offline.':'Kiwi.com antwortet gerade nicht.'))}}
 
 
-function snap(){return{st,f:[$('hin').value,$('naechte').value,$('pax').value]}}
+function snap(){return{st,f:[$('hin').value,$('naechte').value,$('pax').value,$('flex').value]}}
 function save(){try{localStorage.setItem('wohin1',JSON.stringify(snap()))}catch{}h?.snapshot(snap)}
 const h=self.claude?.hot;
 function start(d){try{if(!d?.st)d=JSON.parse(localStorage.getItem('wohin1'))}catch{}
-  if(d?.st&&Array.isArray(d.st.a)){st=d.st;if(d.f?.[0]>=iso(new Date()))[$('hin').value,$('naechte').value,$('pax').value]=d.f}
+  if(d?.st&&Array.isArray(d.st.a)){st=d.st;if(d.f?.[0]>=iso(new Date())){[$('hin').value,$('naechte').value,$('pax').value]=d.f;if(d.f[3])$('flex').value=d.f[3]}}
   mon();
   draw();if(st.win!=null)preise()}
 h?.snapshot(snap);h?.ready?h.ready(start):start(h?.data);
